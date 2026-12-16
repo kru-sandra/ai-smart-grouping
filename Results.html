@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ผลการจัดกลุ่มผู้เรียน</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;padding:24px;background:linear-gradient(135deg,#eef0ff,#faf9fd 55%,#eaf8f2);font:16px Sarabun,sans-serif;color:#28263d}.wrap{max-width:960px;margin:20px auto}.head,.group{background:#fff;border:1px solid #e9e7f2;border-radius:20px;padding:22px;margin-bottom:16px;box-shadow:0 10px 30px #29245b0a}.head{text-align:center}.head h1{margin:0;color:#594ac7}.muted{color:#77758b}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.group h2{margin:0 0 12px;color:#6554d9}.member{padding:10px 0;border-top:1px solid #efedf5}.empty{text-align:center;padding:32px;background:#fff;border-radius:18px}@media(max-width:600px){body{padding:12px}.grid{grid-template-columns:1fr}.head,.group{padding:17px}}
+</style></head>
+<body><main class="wrap">
+<section class="head"><h1>AI Smart Grouping</h1><p class="muted">ผลการจัดกลุ่มผู้เรียน</p></section>
+<div id="result"><div class="empty">กำลังตรวจสอบผลการจัดกลุ่ม...</div></div>
+</main>
+<script>
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+google.script.run.withSuccessHandler(function(data){
+ const root=document.getElementById("result");
+ if(!data||!data.published||!data.groups||!data.groups.length){root.innerHTML='<div class="empty"><h2>ยังไม่มีผลการจัดกลุ่ม</h2><p class="muted">ผู้จัดอบรมยังไม่ได้เผยแพร่ผลการจัดกลุ่ม</p></div>';return;}
+ root.innerHTML='<div class="grid">'+data.groups.map(g=>'<section class="group"><h2>'+esc(g.groupName)+'</h2><div class="muted">'+g.members.length+' คน</div>'+g.members.map((m,i)=>'<div class="member">'+(i+1)+'. '+esc(m.fullName)+'</div>').join("")+'</section>').join("")+'</div>';
+}).withFailureHandler(function(err){document.getElementById("result").innerHTML='<div class="empty">ไม่สามารถโหลดผลได้: '+esc(err.message||err)+'</div>';}).getPublishedGroupsPublic();
+</script></body></html>
