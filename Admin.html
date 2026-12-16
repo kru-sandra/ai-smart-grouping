@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Smart Grouping | Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--purple:#6554d9;--ink:#25243a;--muted:#74758a;--line:#e9e7f2;--bg:#f6f5fb;--mint:#e9f8f2}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#eef0ff,#f8f7fc 48%,#eaf8f4);font:15px Sarabun,sans-serif;color:var(--ink)}
+.wrap{max-width:1180px;margin:34px auto;padding:0 18px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:24px}.brand{font-size:24px;font-weight:700}.brand small{display:block;color:var(--muted);font-size:13px;font-weight:400}
+button,input{font:inherit}button{border:0;border-radius:12px;padding:11px 17px;background:var(--purple);color:#fff;font-weight:700;cursor:pointer}button:disabled{opacity:.55;cursor:wait}.secondary{background:#efedfb;color:#5142b5}.danger{background:#fff0f0;color:#b64242}
+.panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 12px 34px #29245b0b;margin-bottom:18px}.login{max-width:430px;margin:10vh auto}.login h1{margin:0 0 8px}.muted{color:var(--muted)}label{display:block;font-weight:700;margin:15px 0 7px}input{width:100%;border:1px solid #ddd9ed;border-radius:11px;padding:12px 14px;outline:none}input:focus{border-color:var(--purple)}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}.stat{background:#fff;border:1px solid var(--line);border-radius:17px;padding:17px}.stat b{font-size:30px;color:var(--purple);display:block}.stat span{color:var(--muted);font-size:13px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:15px}.toolbar input{max-width:300px}table{width:100%;border-collapse:collapse;min-width:760px}th,td{text-align:left;padding:11px 10px;border-bottom:1px solid #efedf5;vertical-align:top}th{font-size:13px;color:#68677c;background:#faf9fd}td{font-size:14px}.table-wrap{overflow:auto}
+.group-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}.group{border:1px solid var(--line);border-radius:15px;padding:15px;background:#fcfbff}.group h3{margin:0 0 9px;color:var(--purple)}.member{padding:8px 0;border-top:1px solid #efedf5;font-size:14px}.status{padding:5px 9px;border-radius:99px;background:#edf8f2;color:#21805a;font-size:12px}
+.hidden{display:none!important}.message{padding:11px 13px;border-radius:11px;background:#f2f0ff;color:#5142b5;margin:12px 0}.actions{display:flex;gap:9px;flex-wrap:wrap}.section-title{font-size:19px;margin:0 0 14px}.note{font-size:13px;color:var(--muted);line-height:1.6}
+@media(max-width:800px){.cards{grid-template-columns:repeat(2,1fr)}.group-grid{grid-template-columns:repeat(2,1fr)}.top{align-items:flex-start;flex-direction:column}}
+@media(max-width:520px){.wrap{margin:18px auto}.panel{padding:16px}.group-grid{grid-template-columns:1fr}.cards{gap:9px}.stat{padding:13px}.stat b{font-size:25px}}
+</style>
+</head>
+<body>
+<div id="loginView" class="wrap">
+  <div class="panel login">
+    <div class="brand">AI Smart Grouping <small>Admin Dashboard</small></div>
+    <h1>เข้าสู่ระบบผู้ดูแล</h1>
+    <p class="muted">พื้นที่สำหรับผู้จัดการข้อมูลผู้เรียนและการแบ่งกลุ่ม</p>
+    <label for="adminPassword">รหัสผ่านผู้ดูแล</label>
+    <input id="adminPassword" type="password" autocomplete="current-password" placeholder="กรอกรหัสผ่านผู้ดูแล">
+    <div class="actions" style="margin-top:16px"><button id="loginBtn" onclick="login()">เข้าสู่ระบบ</button></div>
+    <div id="loginMessage" class="message hidden"></div>
+    <p class="note">ข้อมูลผู้เรียนจะแสดงหลังยืนยันรหัสผ่านกับ Google Apps Script เท่านั้น</p>
+  </div>
+</div>
+<div id="appView" class="wrap hidden">
+  <header class="top"><div class="brand">AI Smart Grouping <small>Admin Dashboard · จัดการผู้เรียนและกลุ่มเรียน</small></div><div class="actions"><button class="secondary" onclick="loadDashboard()">รีเฟรชข้อมูล</button><button class="danger" onclick="logout()">ออกจากระบบ</button></div></header>
+  <div class="cards">
+    <div class="stat"><b id="totalCount">0</b><span>ผู้เรียนทั้งหมด</span></div>
+    <div class="stat"><b id="newCount">0</b><span>รอตรวจสอบ</span></div>
+    <div class="stat"><b id="groupCount">4</b><span>จำนวนกลุ่มเป้าหมาย</span></div>
+    <div class="stat"><b id="perGroup">5</b><span>สมาชิกเป้าหมายต่อกลุ่ม</span></div>
+  </div>
+  <section class="panel">
+    <div class="toolbar"><h2 class="section-title">รายชื่อผู้เรียน</h2><input id="searchBox" placeholder="ค้นหาชื่อหรือรหัสผู้เรียน" oninput="renderParticipants()"></div>
+    <div class="table-wrap"><table><thead><tr><th>รหัส</th><th>ชื่อ-นามสกุล</th><th>อายุ</th><th>ทักษะโทรศัพท์</th><th>ทักษะคอมพิวเตอร์</th><th>ประสบการณ์ AI</th><th>อาชีพ</th><th>สถานะ</th></tr></thead><tbody id="participantRows"><tr><td colspan="8">กำลังโหลดข้อมูล...</td></tr></tbody></table></div>
+  </section>
+  <section class="panel">
+    <h2 class="section-title">จัดกลุ่มผู้เรียนแบบ Balanced</h2>
+    <p class="note">ระบบจะพยายามกระจายระดับทักษะการใช้โทรศัพท์ คอมพิวเตอร์ ประสบการณ์ AI อายุ และอาชีพให้หลากหลาย กลุ่มละไม่เกินจำนวนเป้าหมาย จากนั้นให้ผู้ดูแลตรวจสอบก่อนเผยแพร่</p>
+    <div class="actions"><button id="groupBtn" onclick="createGroups()">AI จัดกลุ่มผู้เรียน</button><button id="publishBtn" class="secondary" onclick="publishGroups()" disabled>เผยแพร่ผลการจัดกลุ่ม</button></div>
+    <div id="groupMessage" class="message hidden"></div>
+    <div id="groupsView" class="group-grid" style="margin-top:16px"></div>
+  </section>
+  <p class="note">หมายเหตุ: การจัดกลุ่ม Balanced เป็นการกระจายเชิงกฎตามข้อมูลแบบสอบถาม ไม่ใช่การเรียกโมเดล AI ภายนอก ผู้ดูแลสามารถตรวจสอบผลก่อนเผยแพร่ได้</p>
+</div>
+<script>
+let adminPassword="", participants=[], currentRunId="";
+function callServer(name,...args){return new Promise((resolve,reject)=>{if(!google||!google.script||!google.script.run){reject(new Error("กรุณาเปิดหน้านี้ผ่าน Google Apps Script Web App"));return;}google.script.run.withSuccessHandler(resolve).withFailureHandler(e=>reject(new Error(e.message||String(e))))[name](...args);});}
+function showMessage(id,msg){const el=document.getElementById(id);el.textContent=msg;el.classList.remove("hidden");}
+async function login(){const btn=document.getElementById("loginBtn");adminPassword=document.getElementById("adminPassword").value;btn.disabled=true;try{const ok=await callServer("adminCheckPassword",adminPassword);if(!ok)throw new Error("รหัสผ่านไม่ถูกต้อง");document.getElementById("loginView").classList.add("hidden");document.getElementById("appView").classList.remove("hidden");await loadDashboard();}catch(e){showMessage("loginMessage",e.message);}finally{btn.disabled=false;}}
+function logout(){adminPassword="";participants=[];currentRunId="";document.getElementById("appView").classList.add("hidden");document.getElementById("loginView").classList.remove("hidden");document.getElementById("adminPassword").value="";}
+async function loadDashboard(){try{const d=await callServer("adminGetDashboard",adminPassword);participants=d.participants||[];document.getElementById("totalCount").textContent=participants.length;document.getElementById("newCount").textContent=participants.filter(p=>p.status==="NEW").length;document.getElementById("groupCount").textContent=d.groupCount||4;document.getElementById("perGroup").textContent=d.perGroup||5;renderParticipants();if(d.groups&&d.groups.length)renderGroups(d.groups); }catch(e){showMessage("groupMessage","โหลดข้อมูลไม่สำเร็จ: "+e.message);}}
+function renderParticipants(){const q=document.getElementById("searchBox").value.trim().toLowerCase();const rows=participants.filter(p=>[p.fullName,p.participantID,p.occupation].join(" ").toLowerCase().includes(q));document.getElementById("participantRows").innerHTML=rows.length?rows.map(p=>'<tr><td>'+esc(p.participantID)+'</td><td>'+esc(p.fullName)+'</td><td>'+esc(p.ageRange)+'</td><td>'+esc(p.phoneSkill)+'</td><td>'+esc(p.computerSkill)+'</td><td>'+esc(p.aiLevel)+'<br><span class="muted">'+esc(p.aiTools)+'</span></td><td>'+esc(p.occupation)+'</td><td><span class="status">'+esc(p.status)+'</span></td></tr>').join(""):'<tr><td colspan="8">ไม่พบข้อมูล</td></tr>';}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+async function createGroups(){const btn=document.getElementById("groupBtn");btn.disabled=true;try{const r=await callServer("adminCreateBalancedGroups",adminPassword);currentRunId=r.runId;renderGroups(r.groups||[]);showMessage("groupMessage","จัดกลุ่มเบื้องต้นแล้ว กรุณาตรวจสอบสมาชิกก่อนเผยแพร่");document.getElementById("publishBtn").disabled=false;}catch(e){showMessage("groupMessage","จัดกลุ่มไม่สำเร็จ: "+e.message);}finally{btn.disabled=false;}}
+function renderGroups(groups){document.getElementById("groupsView").innerHTML=groups.map(g=>'<div class="group"><h3>'+esc(g.groupName)+'</h3><div class="muted">'+g.members.length+' คน</div>'+g.members.map(m=>'<div class="member"><b>'+esc(m.fullName)+'</b><br><span class="muted">'+esc(m.occupation)+' · '+esc(m.aiLevel)+'</span></div>').join("")+'</div>').join("");}
+async function publishGroups(){if(!currentRunId){showMessage("groupMessage","ยังไม่มีผลการจัดกลุ่มให้เผยแพร่");return;}const btn=document.getElementById("publishBtn");btn.disabled=true;try{await callServer("adminPublishGroups",adminPassword,currentRunId);showMessage("groupMessage","เผยแพร่ผลการจัดกลุ่มเรียบร้อยแล้ว");}catch(e){showMessage("groupMessage","เผยแพร่ไม่สำเร็จ: "+e.message);btn.disabled=false;}}
+document.getElementById("adminPassword").addEventListener("keydown",e=>{if(e.key==="Enter")login();});
+</script>
+</body>
+</html>
