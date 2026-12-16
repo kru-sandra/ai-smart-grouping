@@ -113,7 +113,7 @@ input[type=text],textarea,select{min-height:46px;border-radius:11px;padding:10px
 <div class="step-head"><span class="num">4</span><h2>ความคาดหวังจากการเรียน</h2></div>
 <div class="field"><label for="expectation">1. คุณคาดหวังว่าจะได้อะไรจากการเรียนครั้งนี้? <span class="required">*</span></label><textarea id="expectation" name="expectation" required maxlength="1500" placeholder="เช่น อยากสร้างคลิปด้วย AI เพื่อนำไปขายสินค้า"></textarea></div>
 <div class="field"><label for="concerns">2. คุณมีปัญหาหรือกังวลเรื่องอะไรในการใช้ AI หรือเทคโนโลยีบ้าง?</label><textarea id="concerns" name="concerns" maxlength="1500" placeholder="เช่น ใช้คอมพิวเตอร์ไม่คล่อง หรือไม่เข้าใจการเขียน Prompt"></textarea></div>
-<div class="field"><label class="option"><input type="checkbox" id="consent" required><span>ยินยอมให้ใช้ข้อมูลนี้เพื่อวิเคราะห์และจัดกลุ่มการเรียนรู้ <span class="required">*</span></span></label><span class="hint">ข้อมูลจะใช้เพื่อจัดกิจกรรมการเรียนรู้และแสดงรายชื่อกลุ่มตามที่ผู้จัดแจ้งไว้</span></div>
+<div class="field"><span class="hint">ข้อมูลที่กรอกจะใช้เพื่อวิเคราะห์ทักษะและจัดกลุ่มการเรียนรู้สำหรับกิจกรรมนี้</span></div>
 </section>
 <div class="nav"><button class="btn-secondary" type="button" id="prev" disabled>ย้อนกลับ</button><button class="btn-primary" type="button" id="next">ถัดไป</button></div>
 <div id="formStatus" class="notice" role="status">กรุณากรอกข้อมูลตามความเป็นจริง ช่องที่มีเครื่องหมาย * จำเป็นต้องกรอก</div>
@@ -150,7 +150,6 @@ function validateForm(){
   if(document.getElementById("device").value==="อื่น ๆ" && !document.getElementById("deviceOther").value.trim()){
     alert("กรุณาระบุอุปกรณ์เพิ่มเติม");document.getElementById("deviceOther").focus();return false;
   }
-  if(!document.getElementById("consent").checked){alert("กรุณายินยอมให้ใช้ข้อมูลก่อนส่ง");return false;}
   return true;
 }
 function makeSubmissionId(){
@@ -183,7 +182,6 @@ submitButton.addEventListener("click",async()=>{
     concerns:document.getElementById("concerns").value.trim(),
     device:device==="อื่น ๆ" ? "อื่น ๆ: "+deviceOther : device,
     helpStyle:"",
-    consent:document.getElementById("consent").checked
   };
   submitButton.disabled=true;
   submitButton.textContent="กำลังส่งข้อมูล...";
