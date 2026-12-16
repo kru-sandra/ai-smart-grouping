@@ -240,7 +240,7 @@ function adminCreateBalancedGroups(password) {
     groups.forEach(g => {
       groupRows.push([g.id,g.name,"AI Balanced",g.members.length,g.reason]);
       g.members.forEach(m => resultRows.push([
-        runId,m.id,m.id,g.id,g.name,g.reason,false,now
+        runId,m.id,getParticipantName_(m.id, values),g.id,g.name,g.reason,false,now
       ]));
     });
     if (groupRows.length) groupSheet.getRange(2,1,groupRows.length,5).setValues(groupRows);
