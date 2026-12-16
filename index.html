@@ -94,7 +94,7 @@ input[type=text],textarea,select{min-height:46px;border-radius:11px;padding:10px
 <div class="field"><label for="fullName">ชื่อ–นามสกุล <span class="required">*</span></label><input id="fullName" name="fullName" type="text" required maxlength="120" placeholder="กรอกชื่อ–นามสกุล"></div>
 <div class="field"><label for="ageRange">ช่วงอายุ <span class="required">*</span></label><select id="ageRange" name="ageRange" required><option value="">เลือกช่วงอายุ</option><option>ต่ำกว่า 25 ปี</option><option>25–30 ปี</option><option>31–40 ปี</option><option>41–50 ปี</option><option>51–60 ปี</option><option>มากกว่า 60 ปี</option></select></div>
 <div class="field"><label for="occupation">อาชีพปัจจุบัน <span class="required">*</span></label><select id="occupation" name="occupation" required><option value="">เลือกอาชีพ</option><option>พนักงานประจำ</option><option>เจ้าของธุรกิจ</option><option>ค้าขายออนไลน์</option><option>อาชีพอิสระ</option><option>ว่างงาน / กำลังหางาน</option><option>นักเรียน / นักศึกษา</option><option>เกษียณอายุ</option><option>อื่น ๆ</option></select><input class="other" id="occupationOther" name="occupationOther" type="text" maxlength="120" placeholder="ระบุอาชีพเพิ่มเติม" hidden></div>
-<div class="field"><label for="device">อุปกรณ์ที่นำมาเรียน</label><select id="device" name="device"><option value="">เลือกอุปกรณ์</option><option>โทรศัพท์ Android</option><option>iPhone</option><option>Notebook</option><option>คอมพิวเตอร์ตั้งโต๊ะ</option><option>โทรศัพท์และ Notebook</option><option>อื่น ๆ</option></select></div>
+<div class="field"><label for="device">อุปกรณ์ที่นำมาเรียน</label><select id="device" name="device"><option value="">เลือกอุปกรณ์</option><option>โทรศัพท์ Android</option><option>iPhone</option><option>Notebook</option><option>คอมพิวเตอร์ตั้งโต๊ะ</option><option>โทรศัพท์และ Notebook</option><option>อื่น ๆ</option></select><input class="other" id="deviceOther" name="deviceOther" type="text" maxlength="120" placeholder="ระบุอุปกรณ์เพิ่มเติม" hidden></div>
 </div>
 </section>
 <section class="step">
@@ -128,34 +128,60 @@ input[type=text],textarea,select{min-height:46px;border-radius:11px;padding:10px
  * ห้ามใส่ AI API Key หรือรหัสผ่านใด ๆ ในไฟล์หน้าเว็บนี้
  */
 const CONFIG = { appsScriptUrl: "https://script.google.com/macros/s/AKfycbw2VS79SGkz6VkABZashPJcB_v7UBE4udKdoW3Thv2d-zuniFHHdHcI60n8UyfaVniy/exec" };
-const form=document.getElementById("learnerForm"),steps=[...document.querySelectorAll(".step")],bars=[...document.querySelectorAll(".progress span")];
-let current=0;
-function showStep(i){current=i;bars.forEach((b,n)=>b.classList.toggle("active",n<=i));}
-function validateStep(){for(const el of form.querySelectorAll("input,select,textarea")){if(el.required&&el.type!=="checkbox"&&el.type!=="radio"&&!el.checkValidity()){el.reportValidity();el.scrollIntoView({behavior:"smooth",block:"center"});return false;}}for(const name of ["phoneSkill","computerSkill","aiLevel"]){if(!form.querySelector('input[name="'+name+'"]:checked')){alert("กรุณาตอบคำถามให้ครบก่อนดำเนินการต่อ");return false;}}return true;}
-document.getElementById("prev").addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));
+const form=document.getElementById("learnerForm");
+const bars=[...document.querySelectorAll(".progress span")];
 const submitButton=document.getElementById("next");
 const statusBox=document.getElementById("formStatus");
+let submissionId=null;
+function validateForm(){
+  for(const el of form.querySelectorAll("input,select,textarea")){
+    if(el.required && el.type!=="checkbox" && el.type!=="radio" && !el.checkValidity()){
+      el.reportValidity();el.scrollIntoView({behavior:"smooth",block:"center"});return false;
+    }
+  }
+  for(const name of ["phoneSkill","computerSkill","aiLevel"]){
+    if(!form.querySelector('input[name="'+name+'"]:checked')){
+      alert("กรุณาตอบคำถามให้ครบก่อนส่งข้อมูล");return false;
+    }
+  }
+  if(document.getElementById("occupation").value==="อื่น ๆ" && !document.getElementById("occupationOther").value.trim()){
+    alert("กรุณาระบุอาชีพเพิ่มเติม");document.getElementById("occupationOther").focus();return false;
+  }
+  if(document.getElementById("device").value==="อื่น ๆ" && !document.getElementById("deviceOther").value.trim()){
+    alert("กรุณาระบุอุปกรณ์เพิ่มเติม");document.getElementById("deviceOther").focus();return false;
+  }
+  if(!document.getElementById("consent").checked){alert("กรุณายินยอมให้ใช้ข้อมูลก่อนส่ง");return false;}
+  return true;
+}
+function makeSubmissionId(){
+  return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() :
+    "sub-"+Date.now()+"-"+Math.random().toString(36).slice(2);
+}
 submitButton.textContent="ส่งข้อมูล";
 submitButton.addEventListener("click",async()=>{
-  if(!validateStep())return;
-  if(!document.getElementById("consent").checked){alert("กรุณายืนยันการใช้ข้อมูลก่อนดำเนินการต่อ");return;}
+  if(submitButton.disabled || !validateForm())return;
   if(!CONFIG.appsScriptUrl){alert("ยังไม่ได้ตั้งค่าการเชื่อมต่อ Google Sheets");return;}
   const selected=(name)=>[...form.querySelectorAll('input[name="'+name+'"]:checked')].map(x=>x.value);
+  const aiTools=selected("aiTools");
+  const aiOther=document.getElementById("aiOther").value.trim();
+  const learningGoals=selected("learningGoals");
+  const device=document.getElementById("device").value;
+  const deviceOther=document.getElementById("deviceOther").value.trim();
   const payload={
+    submissionId: submissionId || (submissionId=makeSubmissionId()),
     fullName:document.getElementById("fullName").value.trim(),
     ageRange:document.getElementById("ageRange").value,
     phoneSkill:form.querySelector('input[name="phoneSkill"]:checked')?.value||"",
     computerSkill:form.querySelector('input[name="computerSkill"]:checked')?.value||"",
-    aiTools:selected("aiTools"),
-    aiOther:document.getElementById("aiOther").value.trim(),
+    aiTools:aiTools.filter(x=>x!=="อื่น ๆ").concat(aiOther ? ["อื่น ๆ: "+aiOther] : (aiTools.includes("อื่น ๆ")?["อื่น ๆ"]:[])),
     aiLevel:form.querySelector('input[name="aiLevel"]:checked')?.value||"",
     occupation:document.getElementById("occupation").value,
     occupationOther:document.getElementById("occupationOther").value.trim(),
-    learningGoals:selected("learningGoals"),
+    learningGoals:learningGoals.filter(x=>x!=="อื่น ๆ"),
     goalOther:document.getElementById("goalOther").value.trim(),
     expectation:document.getElementById("expectation").value.trim(),
     concerns:document.getElementById("concerns").value.trim(),
-    device:document.getElementById("device").value,
+    device:device==="อื่น ๆ" ? "อื่น ๆ: "+deviceOther : device,
     helpStyle:"",
     consent:document.getElementById("consent").checked
   };
@@ -163,27 +189,35 @@ submitButton.addEventListener("click",async()=>{
   submitButton.textContent="กำลังส่งข้อมูล...";
   statusBox.textContent="กำลังส่งข้อมูลไปยัง Google Sheets กรุณาอย่าปิดหน้านี้";
   try{
-    // Apps Script cross-origin endpoint: send as text/plain to avoid a CORS preflight.
-    // no-cors returns an opaque response, so the spreadsheet must be checked during the first live test.
     await fetch(CONFIG.appsScriptUrl,{
-      method:"POST",
-      mode:"no-cors",
+      method:"POST",mode:"no-cors",
       headers:{"Content-Type":"text/plain;charset=utf-8"},
       body:JSON.stringify(payload)
     });
     form.style.display="none";
     document.getElementById("success").style.display="block";
     document.getElementById("success").querySelector("h2").textContent="ส่งคำขอข้อมูลแล้ว";
-    document.getElementById("success").querySelector("p").textContent="ระบบส่งคำขอไปยัง Google Sheets แล้ว กรุณารอผู้จัดตรวจสอบการบันทึกข้อมูล";
+    document.getElementById("success").querySelector("p").textContent="ระบบได้รับคำขอส่งข้อมูลแล้ว ผู้จัดจะตรวจสอบการบันทึกก่อนยืนยันการลงทะเบียน";
   }catch(error){
-    statusBox.textContent="ส่งข้อมูลไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง";
+    statusBox.textContent="ส่งคำขอไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองส่งอีกครั้ง";
     submitButton.disabled=false;
     submitButton.textContent="ลองส่งอีกครั้ง";
   }
 });
-document.getElementById("occupation").addEventListener("change",e=>document.getElementById("occupationOther").hidden=e.target.value!=="อื่น ๆ");
-document.querySelectorAll('input[name="aiTools"]').forEach(x=>x.addEventListener("change",()=>{document.getElementById("aiOther").hidden=!document.querySelector('input[name="aiTools"][value="อื่น ๆ"]').checked;}));
-document.querySelectorAll('input[name="learningGoals"]').forEach(x=>x.addEventListener("change",()=>{document.getElementById("goalOther").hidden=!document.querySelector('input[name="learningGoals"][value="อื่น ๆ"]').checked;}));
-showStep(0);
+document.getElementById("occupation").addEventListener("change",e=>{
+  const other=document.getElementById("occupationOther");
+  other.hidden=e.target.value!=="อื่น ๆ";
+});
+document.getElementById("device").addEventListener("change",e=>{
+  const other=document.getElementById("deviceOther");
+  other.hidden=e.target.value!=="อื่น ๆ";
+});
+document.querySelectorAll('input[name="aiTools"]').forEach(x=>x.addEventListener("change",()=>{
+  document.getElementById("aiOther").hidden=!document.querySelector('input[name="aiTools"][value="อื่น ๆ"]').checked;
+}));
+document.querySelectorAll('input[name="learningGoals"]').forEach(x=>x.addEventListener("change",()=>{
+  document.getElementById("goalOther").hidden=!document.querySelector('input[name="learningGoals"][value="อื่น ๆ"]').checked;
+}));
+
 </script>
 </body></html>
