@@ -50,13 +50,44 @@ button:active{transform:translateY(1px)}
 .success{display:none;text-align:center;padding:42px 14px}.success h2{font-size:28px;color:#18794e}.required{color:#d34d68}
 @media(max-width:680px){.wrap{margin:25px auto;padding:0 14px}.card{padding:22px 18px;border-radius:20px}.top{margin-bottom:21px}.top h1{font-size:29px}.top p{font-size:15px}.grid,.options{grid-template-columns:1fr;gap:12px}.step-head{margin-bottom:22px}.step-head h2{font-size:21px}.nav{margin-top:25px;padding-top:18px}.nav button{flex:1;padding:11px 12px}}
 @media(min-width:681px){.top h1{font-size:38px}}
+/* Reference-inspired two-column workshop layout */
+body{background:linear-gradient(135deg,#dcecff 0%,#eee8ff 46%,#e5f7f4 100%);background-attachment:fixed}
+.wrap{max-width:1480px;margin:26px auto;padding:0 22px}
+.layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:24px;align-items:start}
+.sidebar{position:sticky;top:22px;padding:22px 10px 10px}
+.brand-pill{display:inline-block;padding:8px 19px;border:1px solid #c7b9f6;background:#ffffffb8;color:#40328f;border-radius:999px;font-weight:700;margin-bottom:20px}
+.sidebar h1{font-size:39px;line-height:1.25;margin:0 0 14px;color:#17275a}
+.sidebar .lead{font-size:18px;line-height:1.55;color:#26345d;margin:0 0 24px}
+.robot-art{height:205px;border-radius:28px;margin:14px 0 22px;display:grid;place-items:center;background:radial-gradient(circle at 50% 55%,#fff 0 13%,#d9e9ff 14% 28%,transparent 29%),linear-gradient(145deg,#c4e8ff,#d9c9ff 55%,#f1e9ff);box-shadow:inset 0 0 0 1px #ffffffaa;overflow:hidden;position:relative}
+.robot-art:before{content:"✦  ✧     ✦";position:absolute;top:18px;left:22px;color:#fff;font-size:28px;letter-spacing:12px}
+.robot-face{width:142px;height:108px;border-radius:48% 48% 42% 42%;background:linear-gradient(145deg,#fff,#d7e7ff);border:5px solid #9bb8ed;box-shadow:0 13px 22px #5968a833;display:grid;place-items:center;color:#6252d6;font-size:40px;position:relative;z-index:1}
+.robot-face:after{content:"AI";position:absolute;bottom:-37px;background:#fff;color:#6654dc;border-radius:9px;padding:1px 15px;font-size:16px;font-weight:700;box-shadow:0 4px 12px #3332}
+.side-card{background:#ffffffc9;border:1px solid #ffffff;border-radius:20px;padding:17px 18px;margin-top:16px;box-shadow:0 8px 24px #5261a00c}
+.side-card h3{font-size:17px;margin:0 0 9px;color:#242c5b}
+.side-card p{font-size:14px;line-height:1.5;margin:7px 0;color:#414966}
+.side-card p:before{content:"✓";display:inline-grid;place-items:center;width:20px;height:20px;margin-right:8px;border-radius:50%;background:#d8f5ec;color:#199d7b;font-weight:700}
+.form-panel{min-width:0}.form-panel .card{padding:22px;background:#ffffffdf;border-radius:26px;box-shadow:0 16px 45px #465a9417}
+.progress{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 22px;padding:0 12px}
+.progress span{height:auto;min-height:52px;display:flex;align-items:center;justify-content:center;gap:8px;background:transparent!important;border-radius:0;color:#77798b;font-weight:600;position:relative}
+.progress span:before{content:attr(data-step);width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#e8eaf1;color:#55596b;font-weight:700;z-index:1}
+.progress span:after{content:"";height:2px;background:#d9dbe5;position:absolute;left:65%;right:-35%;top:16px}.progress span:last-child:after{display:none}
+.progress span.active{color:#4937b4}.progress span.active:before{background:linear-gradient(135deg,#8066e8,#5b45c8);color:#fff;box-shadow:0 4px 12px #6654dc40}
+.step{display:block;background:#fff;border:1px solid #e8e8f1;border-radius:20px;padding:18px 20px 5px;margin:0 0 14px;box-shadow:0 5px 16px #33330a05}
+.step-head{border-radius:13px;padding:7px 10px;margin:0 0 16px;gap:12px}.num{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#7865e8,#5144c7);color:white;box-shadow:none}
+.step-head h2{font-size:20px}.grid{gap:12px 20px}.field{margin-bottom:15px}.options{gap:7px}.option{border-radius:11px;min-height:43px;padding:8px 11px}
+input[type=text],textarea,select{min-height:46px;border-radius:11px;padding:10px 13px}textarea{min-height:95px}
+.step:nth-of-type(2) .step-head{background:linear-gradient(90deg,#e8f0ff,#f2f5ff)}.step:nth-of-type(3) .step-head{background:linear-gradient(90deg,#eee9ff,#f5f1ff)}.step:nth-of-type(4) .step-head{background:linear-gradient(90deg,#e5f8f1,#effbf7)}.step:nth-of-type(5) .step-head{background:linear-gradient(90deg,#fff4df,#fff1f2)}
+.step:nth-of-type(3) .num{background:linear-gradient(135deg,#55a8f3,#477bdc)}.step:nth-of-type(4) .num{background:linear-gradient(135deg,#9b62df,#6949c9)}.step:nth-of-type(5) .num{background:linear-gradient(135deg,#f0c34e,#e69a35)}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.sidebar{position:static;text-align:center;padding:8px 0}.sidebar h1{font-size:32px}.sidebar .lead{max-width:560px;margin:0 auto 14px}.robot-art{max-width:280px;margin:15px auto;height:140px}.robot-face{transform:scale(.78)}.side-card{display:none}.form-panel .card{padding:18px}}
+@media(max-width:620px){.wrap{margin:12px auto;padding:0 10px}.progress{padding:0;gap:0}.progress span{font-size:11px;flex-direction:column;gap:3px}.progress span:before{width:29px;height:29px}.progress span:after{top:14px}.step{padding:13px 12px 3px}.step-head h2{font-size:18px}.grid,.options{grid-template-columns:1fr}.nav button{flex:1}}
 </style>
 </head>
 <body>
 <main class="wrap">
-<header class="top"><span class="tag">✦ &nbsp; AI WORKSHOP</span><h1>แบบฟอร์มข้อมูลผู้เรียน</h1><p>มาทำความรู้จักกัน เพื่อจัดกลุ่มการเรียนรู้ที่ทุกคนช่วยเหลือและเติบโตไปด้วยกัน</p></header>
-<form class="card" id="learnerForm">
-<div class="progress" aria-label="ความคืบหน้า"><span class="active"></span><span></span><span></span><span></span></div>
+<div class="layout">
+<aside class="sidebar"><span class="brand-pill">AI WORKSHOP</span><h1>แบบฟอร์ม<br>ข้อมูลผู้เรียน</h1><p class="lead">เพื่อจัดกลุ่มการเรียนรู้ให้เหมาะสมและหลากหลาย ช่วยกันเรียนรู้ได้อย่างมีประสิทธิภาพ</p><div class="robot-art" aria-hidden="true"><div class="robot-face">◡‿◡</div></div><div class="side-card"><h3>เราใช้ข้อมูลนี้เพื่อ</h3><p>เข้าใจความหลากหลายของผู้เรียน</p><p>จัดกลุ่มแบบคละความสามารถ</p><p>ให้ทุกคนได้เรียนรู้และช่วยเหลือกัน</p></div><div class="side-card"><h3>ความเป็นส่วนตัว</h3><p>ข้อมูลใช้เพื่อวิเคราะห์และจัดกลุ่มการเรียนรู้เท่านั้น</p></div></aside>
+<div class="form-panel"><form class="card" id="learnerForm">
+<div class="progress" aria-label="ขั้นตอนแบบฟอร์ม"><span class="active" data-step="1">ข้อมูลพื้นฐาน</span><span data-step="2">ทักษะและประสบการณ์</span><span data-step="3">เป้าหมายการเรียน</span><span data-step="4">ความคาดหวัง</span></div>
 <section class="step active">
 <div class="step-head"><span class="num">1</span><h2>ข้อมูลพื้นฐาน</h2></div>
 <div class="grid">
@@ -97,10 +128,11 @@ button:active{transform:translateY(1px)}
 const CONFIG = { appsScriptUrl: "" };
 const form=document.getElementById("learnerForm"),steps=[...document.querySelectorAll(".step")],bars=[...document.querySelectorAll(".progress span")];
 let current=0;
-function showStep(i){current=i;steps.forEach((s,n)=>s.classList.toggle("active",n===i));bars.forEach((b,n)=>b.classList.toggle("active",n<=i));document.getElementById("prev").disabled=i===0;document.getElementById("next").textContent=i===steps.length-1?"ส่งข้อมูล":"ถัดไป";window.scrollTo({top:0,behavior:"smooth"});}
-function validateStep(){const fields=[...steps[current].querySelectorAll("input,select,textarea")].filter(x=>x.required&&x.type!=="checkbox"&&x.type!=="radio");for(const el of fields){if(!el.checkValidity()){el.reportValidity();return false;}}for(const name of ["phoneSkill","computerSkill","aiLevel"]){const el=steps[current].querySelector('input[name="'+name+'"][required]');if(el&&!steps[current].querySelector('input[name="'+name+'"]:checked')){el.focus();alert("กรุณาเลือกคำตอบให้ครบก่อนดำเนินการต่อ");return false;}}return true;}
-document.getElementById("prev").addEventListener("click",()=>showStep(Math.max(0,current-1)));
-document.getElementById("next").addEventListener("click",async()=>{if(!validateStep())return;if(current<steps.length-1){showStep(current+1);return;}if(!document.getElementById("consent").checked){alert("กรุณายืนยันการใช้ข้อมูลก่อนส่ง");return;}if(!CONFIG.appsScriptUrl){alert("แบบฟอร์มตัวอย่างพร้อมแล้ว แต่ยังไม่ได้เชื่อม Google Sheets กรุณารอการตั้งค่าการเชื่อมต่อ");return;}});
+function showStep(i){current=i;bars.forEach((b,n)=>b.classList.toggle("active",n<=i));}
+function validateStep(){for(const el of form.querySelectorAll("input,select,textarea")){if(el.required&&el.type!=="checkbox"&&el.type!=="radio"&&!el.checkValidity()){el.reportValidity();el.scrollIntoView({behavior:"smooth",block:"center"});return false;}}for(const name of ["phoneSkill","computerSkill","aiLevel"]){if(!form.querySelector('input[name="'+name+'"]:checked')){alert("กรุณาตอบคำถามให้ครบก่อนดำเนินการต่อ");return false;}}return true;}
+document.getElementById("prev").addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));
+document.getElementById("next").textContent="ตรวจสอบข้อมูล";
+document.getElementById("next").addEventListener("click",async()=>{if(!validateStep())return;if(!document.getElementById("consent").checked){alert("กรุณายืนยันการใช้ข้อมูลก่อนดำเนินการต่อ");return;}alert("กรอกข้อมูลครบแล้วค่ะ ขั้นตอนเชื่อมต่อ Google Sheets จะเปิดใช้งานหลังตั้งค่าระบบบันทึกข้อมูลเสร็จ");});
 document.getElementById("occupation").addEventListener("change",e=>document.getElementById("occupationOther").hidden=e.target.value!=="อื่น ๆ");
 document.querySelectorAll('input[name="aiTools"]').forEach(x=>x.addEventListener("change",()=>{document.getElementById("aiOther").hidden=!document.querySelector('input[name="aiTools"][value="อื่น ๆ"]').checked;}));
 document.querySelectorAll('input[name="learningGoals"]').forEach(x=>x.addEventListener("change",()=>{document.getElementById("goalOther").hidden=!document.querySelector('input[name="learningGoals"][value="อื่น ๆ"]').checked;}));
