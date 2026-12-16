@@ -279,59 +279,90 @@ function setGeminiApiKey() {
 
 function askGeminiForBalancedGroups_(people, groupCount, perGroup) {
   const apiKey = PropertiesService.getScriptProperties().getProperty("GEMINI_API_KEY");
-  const model = "gemini-3.8-flash";
-  const url = "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent";
-  // ส่งเฉพาะรหัสและคุณลักษณะการเรียนรู้ ไม่ส่งชื่อจริงหรือข้อมูลติดต่อ
+  if (!apiKey) throw new Error("ไม่พบ Gemini API Key ใน Script Properties");
+
+  // เริ่มจากโมเดลหลัก และมีโมเดลสำรองหากบริการหนาแน่นชั่วคราว
+  const models = ["gemini-3.8-flash", "gemini-3.5-flash"];
   const roster = people.map(p => ({
     id:p.id, ageRange:p.age, phoneSkill:p.phone, computerSkill:p.computer,
     aiExperience:p.ai, aiTools:p.aiTools, occupation:p.occupation, device:p.device
   }));
+  const base = Math.floor(people.length / groupCount);
+  const remainder = people.length % groupCount;
+  const sizeGuide = Array.from({length:groupCount}, (_,i)=>base+(i<remainder?1:0));
+
   const prompt = [
-    "คุณเป็นผู้เชี่ยวชาญด้านการออกแบบกลุ่มผู้เรียนแบบ Balanced สำหรับเวิร์กช็อป AI",
-    "จัดผู้เรียนทั้งหมดลงกลุ่มให้สมดุลที่สุด โดยทุกคนต้องถูกจัดเพียงครั้งเดียว ห้ามตกหล่น ห้ามสร้างรหัสใหม่",
-    "จำนวนกลุ่ม: " + groupCount + " กลุ่ม; จำนวนสูงสุดต่อกลุ่ม: " + perGroup + " คน",
-    "ให้พิจารณาร่วมกัน: ระดับทักษะ AI, ทักษะโทรศัพท์, ทักษะคอมพิวเตอร์, อุปกรณ์ที่นำมา, อายุ, อาชีพ และประสบการณ์",
-    "หลักสำคัญ: กระจายคนเก่งและมือใหม่ AI, กระจายคนใช้คอมได้และคนใช้โทรศัพท์เป็นหลัก, กระจายผู้มี/ไม่มีประสบการณ์และอาชีพที่แตกต่างกัน",
-    "อย่าจัดกลุ่มโดยดูปัจจัยเดียว และอย่าเหมารวมความสามารถจากอายุหรืออาชีพ",
-    "จำนวนสมาชิกแต่ละกลุ่มต้องใกล้เคียงกันที่สุด และห้ามเกิน " + perGroup + " คน",
-    "ถ้าคุณลักษณะบางประเภทมีจำนวนไม่พอให้ครบทุกกลุ่ม ให้กระจายอย่างยุติธรรมและระบุข้อจำกัดในเหตุผล",
-    "ตอบเป็น JSON เท่านั้น ตามโครงสร้าง {groups:[{memberIDs:[รหัสผู้เรียน],reason:คำอธิบายสั้นภาษาไทย}]}",
-    "ข้อมูลผู้เรียน: " + JSON.stringify(roster)
+    "คุณเป็นผู้เชี่ยวชาญด้านการจัดกลุ่มผู้เรียนสำหรับเวิร์กช็อป AI",
+    "จัดผู้เรียนทั้งหมดให้ครบทุกคน คนละหนึ่งกลุ่ม ห้ามตกหล่น ห้ามซ้ำ และห้ามสร้างรหัสใหม่",
+    "จัดทั้งหมด "+groupCount+" กลุ่ม โดยจำนวนสมาชิกต้องเท่ากับจำนวนต่อกลุ่มนี้ตามลำดับ: "+sizeGuide.join(", ")+" คน",
+    "เป้าหมายคือสมดุลและคละกัน ไม่ใช่แค่สุ่ม: กระจายคนเก่ง AI และมือใหม่, ผู้ใช้คอมพิวเตอร์คล่องและผู้ใช้โทรศัพท์เป็นหลัก, ผู้มีและไม่มีประสบการณ์ AI, อาชีพและช่วงอายุที่หลากหลาย",
+    "พิจารณาทุกปัจจัยร่วมกัน อย่าเหมารวมความสามารถจากอายุหรืออาชีพ และอย่าให้กลุ่มใดมีผู้เรียนระดับเดียวกันกระจุกตัว",
+    "ถ้าบางทักษะมีจำนวนไม่พอแบ่งครบทุกกลุ่ม ให้กระจายให้ใกล้เคียงกันที่สุด และบอกข้อจำกัดตามจริงใน reason",
+    "ตอบเป็น JSON เท่านั้น รูปแบบ {groups:[{memberIDs:[\"รหัส\"],reason:\"เหตุผลภาษาไทยสั้นๆ\"}]}",
+    "ข้อมูลผู้เรียน: "+JSON.stringify(roster)
   ].join("\n");
 
-  const payload = {
-    contents:[{parts:[{text:prompt}]}],
-    generationConfig:{temperature:0.2,responseMimeType:"application/json"}
-  };
-  const response = UrlFetchApp.fetch(url,{
-    method:"post",contentType:"application/json",
-    headers:{"x-goog-api-key":apiKey},
-    payload:JSON.stringify(payload),muteHttpExceptions:true
-  });
-  const status = response.getResponseCode();
-  const body = response.getContentText();
-  if (status < 200 || status >= 300) {
-    throw new Error("Gemini API ตอบกลับข้อผิดพลาด ("+status+"): "+body.substring(0,500));
+  let lastError = "";
+  for (let m=0; m<models.length; m++) {
+    const url = "https://generativelanguage.googleapis.com/v1beta/models/"+models[m]+":generateContent";
+    const payload = {
+      contents:[{parts:[{text:prompt}]}],
+      generationConfig:{temperature:0.2,responseMimeType:"application/json"}
+    };
+    for (let attempt=0; attempt<3; attempt++) {
+      let response;
+      try {
+        response = UrlFetchApp.fetch(url,{
+          method:"post",contentType:"application/json",
+          headers:{"x-goog-api-key":apiKey},
+          payload:JSON.stringify(payload),muteHttpExceptions:true
+        });
+      } catch (err) {
+        lastError = err.message || String(err);
+        if (attempt<2) Utilities.sleep(1500*Math.pow(2,attempt));
+        continue;
+      }
+      const status = response.getResponseCode();
+      const body = response.getContentText();
+      if (status>=200 && status<300) {
+        try {
+          const envelope=JSON.parse(body);
+          const raw=envelope.candidates && envelope.candidates[0] &&
+            envelope.candidates[0].content && envelope.candidates[0].content.parts &&
+            envelope.candidates[0].content.parts.map(p=>p.text||"").join("");
+          if (!raw) throw new Error("Gemini ไม่ส่งเนื้อหาผลลัพธ์กลับมา");
+          const parsed=JSON.parse(raw);
+          validateAIGroups_(parsed,people,groupCount,perGroup);
+          return parsed;
+        } catch (err) {
+          lastError = "ผลลัพธ์จาก "+models[m]+" ไม่ถูกต้อง: "+err.message;
+          break;
+        }
+      }
+      lastError = "HTTP "+status+": "+body.substring(0,350);
+      // Retry only temporary overload/rate/server errors
+      if ([429,500,502,503,504].indexOf(status)>=0 && attempt<2) {
+        Utilities.sleep(1500*Math.pow(2,attempt));
+        continue;
+      }
+      break;
+    }
   }
-  const envelope = JSON.parse(body);
-  const raw = envelope.candidates && envelope.candidates[0] &&
-    envelope.candidates[0].content && envelope.candidates[0].content.parts &&
-    envelope.candidates[0].content.parts.map(p=>p.text || "").join("");
-  if (!raw) throw new Error("Gemini ไม่ส่งผลลัพธ์กลับมา กรุณาลองใหม่");
-  const parsed = JSON.parse(raw);
-  validateAIGroups_(parsed, people, groupCount, perGroup);
-  return parsed;
+  throw new Error("Gemini ยังจัดกลุ่มไม่สำเร็จหลังลองใหม่และใช้โมเดลสำรองแล้ว กรุณารอสักครู่แล้วลองอีกครั้ง รายละเอียด: "+lastError);
 }
 
 function validateAIGroups_(result, people, groupCount, perGroup) {
   if (!result || !Array.isArray(result.groups) || result.groups.length !== groupCount) {
-    throw new Error("ผลจาก AI มีจำนวนกลุ่มไม่ตรงกับที่กำหนด กรุณากดจัดกลุ่มอีกครั้ง");
+    throw new Error("ผลจาก AI มีจำนวนกลุ่มไม่ตรงกับที่กำหนด");
   }
   const expected = new Set(people.map(p=>p.id));
   const seen = [];
-  result.groups.forEach(g=>{
-    if (!Array.isArray(g.memberIDs) || g.memberIDs.length > perGroup) {
-      throw new Error("ผลจาก AI มีจำนวนสมาชิกในกลุ่มไม่ถูกต้อง");
+  const base = Math.floor(people.length / groupCount);
+  const remainder = people.length % groupCount;
+  result.groups.forEach((g,i)=>{
+    const requiredSize = base + (i < remainder ? 1 : 0);
+    if (!Array.isArray(g.memberIDs) || g.memberIDs.length !== requiredSize) {
+      throw new Error("จำนวนสมาชิกกลุ่มที่ "+(i+1)+" ไม่ตรงตามสัดส่วนที่กำหนด ("+requiredSize+" คน)");
     }
     g.memberIDs.forEach(id=>seen.push(String(id)));
   });
@@ -386,4 +417,24 @@ function levelScore_(value) {
   if (s.includes("เคย") || s.includes("ทดลอง")) return 1;
   if (s.includes("ไม่เคย") || s.includes("ต้องการคนช่วย")) return 0;
   return 1;
+}
+
+
+// ทดสอบการเชื่อมต่อ Gemini โดยไม่แตะข้อมูลผู้เรียน
+function testGeminiConnection() {
+  const key=PropertiesService.getScriptProperties().getProperty("GEMINI_API_KEY");
+  if(!key) throw new Error("ไม่พบ GEMINI_API_KEY ใน Script Properties");
+  const models=["gemini-3.8-flash","gemini-3.5-flash"];
+  const results=[];
+  models.forEach(model=>{
+    const url="https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent";
+    const response=UrlFetchApp.fetch(url,{
+      method:"post",contentType:"application/json",
+      headers:{"x-goog-api-key":key},
+      payload:JSON.stringify({contents:[{parts:[{text:"Reply with exactly OK"}]}]}),
+      muteHttpExceptions:true
+    });
+    results.push(model+" => HTTP "+response.getResponseCode()+" "+response.getContentText().substring(0,180));
+  });
+  Logger.log(results.join("\n"));
 }
