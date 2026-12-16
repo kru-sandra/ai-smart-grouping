@@ -205,53 +205,22 @@ function adminCreateBalancedGroups(password) {
     const values = participantSheet.getDataRange().getValues();
     const people = values.slice(1).filter(r => r[1] && (r[16] === true || String(r[16]).toLowerCase() === "true"))
       .map(r => ({
-        id:String(r[1]), name:String(r[2]), age:String(r[3]),
-        phone:String(r[4]), computer:String(r[5]), ai:String(r[7]),
-        occupation:String(r[8]), aiTools:String(r[6])
+        id:String(r[1]), age:String(r[3] || ""), phone:String(r[4] || ""),
+        computer:String(r[5] || ""), aiTools:String(r[6] || ""), ai:String(r[7] || ""),
+        occupation:String(r[8] || ""), device:String(r[14] || ""),
+        goals:String(r[10] || "")
       }));
 
     const settings = readSettings_();
     const groupCount = Number(settings.GROUP_COUNT || 4);
     const perGroup = Number(settings.PARTICIPANTS_PER_GROUP || 5);
-    if (people.length !== groupCount * perGroup) {
-      throw new Error("ขณะนี้มีผู้เรียนที่ยินยอม " + people.length + " คน ต้องมี " + (groupCount * perGroup) + " คน จึงจะจัดกลุ่มตามเป้าหมายได้ กรุณาลบแถวข้อมูลทดสอบก่อนเปิดรับจริง");
+    if (people.length < groupCount) throw new Error("จำนวนผู้เรียนยังไม่เพียงพอสำหรับจำนวนกลุ่มที่ตั้งไว้");
+    if (people.length > groupCount * perGroup) throw new Error("มีผู้เรียน " + people.length + " คน เกินความจุ " + (groupCount * perGroup) + " คน กรุณาปรับจำนวนกลุ่มหรือจำนวนสมาชิกต่อกลุ่ม");
+    if (!PropertiesService.getScriptProperties().getProperty("GEMINI_API_KEY")) {
+      throw new Error("ยังไม่ได้ตั้งค่า Gemini API Key กรุณารัน setGeminiApiKey() ใน Apps Script ก่อน");
     }
 
-    const groups = Array.from({length:groupCount}, (_,i) => ({
-      id:"G"+(i+1), name:"กลุ่ม "+(i+1), members:[], skillTotal:0, categories:{}
-    }));
-    const skillScore = p => levelScore_(p.phone) + levelScore_(p.computer) + levelScore_(p.ai);
-    people.sort((a,b) => skillScore(b)-skillScore(a));
-
-    people.forEach(person => {
-      const dimensions = [
-        ["phone", person.phone, 3],
-        ["computer", person.computer, 3],
-        ["ai", person.ai, 3],
-        ["occupation", person.occupation, 2],
-        ["age", person.age, 1]
-      ];
-      let chosen = null;
-      let best = Infinity;
-      groups.forEach(g => {
-        if (g.members.length >= perGroup) return;
-        let duplicatePenalty = 0;
-        dimensions.forEach(([key,value,weight]) => {
-          if (value && g.categories[key + "|" + value]) duplicatePenalty += weight * g.categories[key + "|" + value];
-        });
-        const score = g.skillTotal + duplicatePenalty * 2 + g.members.length * 0.01;
-        if (score < best) { best = score; chosen = g; }
-      });
-      if (!chosen) throw new Error("ไม่สามารถกระจายสมาชิกลงกลุ่มได้");
-      chosen.members.push(person);
-      chosen.skillTotal += skillScore(person);
-      dimensions.forEach(([key,value]) => {
-        if (!value) return;
-        const k = key + "|" + value;
-        chosen.categories[k] = (chosen.categories[k] || 0) + 1;
-      });
-    });
-
+    const aiResult = askGeminiForBalancedGroups_(people, groupCount, perGroup);
     const runId = "RUN-" + Utilities.getUuid().substring(0,8).toUpperCase();
     const groupSheet = ss.getSheetByName("Groups");
     if (groupSheet.getLastRow() > 1) groupSheet.getRange(2,1,groupSheet.getLastRow()-1,5).clearContent();
@@ -259,26 +228,122 @@ function adminCreateBalancedGroups(password) {
     const now = new Date();
     const groupRows = [];
     const resultRows = [];
+    const groups = aiResult.groups.map((g,i) => {
+      const members = g.memberIDs.map(id => {
+        const p = people.find(x => x.id === id);
+        if (!p) throw new Error("AI ส่งรหัสผู้เรียนที่ไม่มีอยู่จริง: " + id);
+        return p;
+      });
+      return {id:"G"+(i+1),name:"กลุ่ม "+(i+1),reason:g.reason || "AI กระจายทักษะและอุปกรณ์ให้สมดุล",members:members};
+    });
+
     groups.forEach(g => {
-      groupRows.push([g.id,g.name,"คละทักษะ",g.members.length,g.members.map(m=>m.name).join(", ")]);
+      groupRows.push([g.id,g.name,"AI Balanced",g.members.length,g.reason]);
       g.members.forEach(m => resultRows.push([
-        runId,m.id,m.name,g.id,g.name,
-        "กระจายทักษะและประสบการณ์ให้หลากหลาย (Balanced)",false,now
+        runId,m.id,m.id,g.id,g.name,g.reason,false,now
       ]));
     });
     if (groupRows.length) groupSheet.getRange(2,1,groupRows.length,5).setValues(groupRows);
     if (resultRows.length) resultSheet.getRange(resultSheet.getLastRow()+1,1,resultRows.length,8).setValues(resultRows);
     SpreadsheetApp.flush();
+
     return {
       runId:runId,
       groups:groups.map(g=>({
-        groupID:g.id,groupName:g.name,
-        members:g.members.map(m=>({participantID:m.id,fullName:m.name,occupation:m.occupation,aiLevel:m.ai}))
+        groupID:g.id,groupName:g.name,reason:g.reason,
+        members:g.members.map(m=>({
+          participantID:m.id,fullName:getParticipantName_(m.id, values),
+          occupation:m.occupation,aiLevel:m.ai,phoneSkill:m.phone,
+          computerSkill:m.computer,device:m.device
+        }))
       }))
     };
   } finally {
     lock.releaseLock();
   }
+}
+
+// เก็บ Gemini API Key ใน Script Properties ไม่แสดงบนหน้าเว็บไซต์
+function setGeminiApiKey() {
+  const ui = SpreadsheetApp.getUi();
+  const response = ui.prompt("ตั้งค่า Gemini API Key", "วาง API Key จาก Google AI Studio (จะเก็บเป็น Script Property)", ui.ButtonSet.OK_CANCEL);
+  if (response.getSelectedButton() !== ui.Button.OK) return;
+  const key = response.getResponseText().trim();
+  if (!key || key.length < 20) {
+    ui.alert("API Key ไม่ถูกต้อง กรุณาตรวจสอบแล้วลองอีกครั้ง");
+    return;
+  }
+  PropertiesService.getScriptProperties().setProperty("GEMINI_API_KEY", key);
+  ui.alert("บันทึก Gemini API Key แล้ว");
+}
+
+function askGeminiForBalancedGroups_(people, groupCount, perGroup) {
+  const apiKey = PropertiesService.getScriptProperties().getProperty("GEMINI_API_KEY");
+  const model = "gemini-3.8-flash";
+  const url = "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent";
+  // ส่งเฉพาะรหัสและคุณลักษณะการเรียนรู้ ไม่ส่งชื่อจริงหรือข้อมูลติดต่อ
+  const roster = people.map(p => ({
+    id:p.id, ageRange:p.age, phoneSkill:p.phone, computerSkill:p.computer,
+    aiExperience:p.ai, aiTools:p.aiTools, occupation:p.occupation, device:p.device
+  }));
+  const prompt = [
+    "คุณเป็นผู้เชี่ยวชาญด้านการออกแบบกลุ่มผู้เรียนแบบ Balanced สำหรับเวิร์กช็อป AI",
+    "จัดผู้เรียนทั้งหมดลงกลุ่มให้สมดุลที่สุด โดยทุกคนต้องถูกจัดเพียงครั้งเดียว ห้ามตกหล่น ห้ามสร้างรหัสใหม่",
+    "จำนวนกลุ่ม: " + groupCount + " กลุ่ม; จำนวนสูงสุดต่อกลุ่ม: " + perGroup + " คน",
+    "ให้พิจารณาร่วมกัน: ระดับทักษะ AI, ทักษะโทรศัพท์, ทักษะคอมพิวเตอร์, อุปกรณ์ที่นำมา, อายุ, อาชีพ และประสบการณ์",
+    "หลักสำคัญ: กระจายคนเก่งและมือใหม่ AI, กระจายคนใช้คอมได้และคนใช้โทรศัพท์เป็นหลัก, กระจายผู้มี/ไม่มีประสบการณ์และอาชีพที่แตกต่างกัน",
+    "อย่าจัดกลุ่มโดยดูปัจจัยเดียว และอย่าเหมารวมความสามารถจากอายุหรืออาชีพ",
+    "จำนวนสมาชิกแต่ละกลุ่มต้องใกล้เคียงกันที่สุด และห้ามเกิน " + perGroup + " คน",
+    "ถ้าคุณลักษณะบางประเภทมีจำนวนไม่พอให้ครบทุกกลุ่ม ให้กระจายอย่างยุติธรรมและระบุข้อจำกัดในเหตุผล",
+    "ตอบเป็น JSON เท่านั้น ตามโครงสร้าง {groups:[{memberIDs:[รหัสผู้เรียน],reason:คำอธิบายสั้นภาษาไทย}]}",
+    "ข้อมูลผู้เรียน: " + JSON.stringify(roster)
+  ].join("\n");
+
+  const payload = {
+    contents:[{parts:[{text:prompt}]}],
+    generationConfig:{temperature:0.2,responseMimeType:"application/json"}
+  };
+  const response = UrlFetchApp.fetch(url,{
+    method:"post",contentType:"application/json",
+    headers:{"x-goog-api-key":apiKey},
+    payload:JSON.stringify(payload),muteHttpExceptions:true
+  });
+  const status = response.getResponseCode();
+  const body = response.getContentText();
+  if (status < 200 || status >= 300) {
+    throw new Error("Gemini API ตอบกลับข้อผิดพลาด ("+status+"): "+body.substring(0,500));
+  }
+  const envelope = JSON.parse(body);
+  const raw = envelope.candidates && envelope.candidates[0] &&
+    envelope.candidates[0].content && envelope.candidates[0].content.parts &&
+    envelope.candidates[0].content.parts.map(p=>p.text || "").join("");
+  if (!raw) throw new Error("Gemini ไม่ส่งผลลัพธ์กลับมา กรุณาลองใหม่");
+  const parsed = JSON.parse(raw);
+  validateAIGroups_(parsed, people, groupCount, perGroup);
+  return parsed;
+}
+
+function validateAIGroups_(result, people, groupCount, perGroup) {
+  if (!result || !Array.isArray(result.groups) || result.groups.length !== groupCount) {
+    throw new Error("ผลจาก AI มีจำนวนกลุ่มไม่ตรงกับที่กำหนด กรุณากดจัดกลุ่มอีกครั้ง");
+  }
+  const expected = new Set(people.map(p=>p.id));
+  const seen = [];
+  result.groups.forEach(g=>{
+    if (!Array.isArray(g.memberIDs) || g.memberIDs.length > perGroup) {
+      throw new Error("ผลจาก AI มีจำนวนสมาชิกในกลุ่มไม่ถูกต้อง");
+    }
+    g.memberIDs.forEach(id=>seen.push(String(id)));
+  });
+  if (seen.length !== expected.size || new Set(seen).size !== seen.length ||
+      seen.some(id=>!expected.has(id))) {
+    throw new Error("ผลจาก AI มีรหัสซ้ำ ขาดหาย หรือมีรหัสที่ไม่อยู่ในรายชื่อ");
+  }
+}
+
+function getParticipantName_(id, rows) {
+  const row = rows.find(r=>String(r[1])===String(id));
+  return row ? String(row[2] || "") : "";
 }
 
 function adminPublishGroups(password, runId) {
