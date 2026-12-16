@@ -70,7 +70,7 @@ function doPost(e) {
     const data = JSON.parse(e.postData.contents);
     if (!data.submissionId || !data.fullName || !data.ageRange ||
         !data.occupation || !data.phoneSkill || !data.computerSkill ||
-        !data.aiLevel || !data.expectation) {
+        !data.aiLevel || !data.expectation || data.consent !== true) {
       throw new Error("กรุณากรอกข้อมูลที่จำเป็นให้ครบ");
     }
 
@@ -94,7 +94,7 @@ function doPost(e) {
       data.phoneSkill, data.computerSkill, aiTools, data.aiLevel,
       data.occupation, data.occupationOther || "", learningGoals,
       data.goalOther || "", data.expectation, data.concerns || "",
-      data.device || "", data.helpStyle || "", "", "NEW"
+      data.device || "", data.helpStyle || "", true, "NEW"
     ]);
     SpreadsheetApp.flush();
     props.setProperty(key, participantID);
@@ -155,7 +155,7 @@ function adminGetDashboard(password) {
   const sheet = ss.getSheetByName("Participants");
   const settings = readSettings_();
   const values = sheet.getDataRange().getValues();
-  const participants = values.slice(1).filter(r => r[1]).map(r => ({
+  const participants = values.slice(1).filter(r => r[1] && (r[16] === true || String(r[16]).toLowerCase() === "true")).map(r => ({
     timestamp: r[0] instanceof Date ? r[0].toISOString() : String(r[0] || ""),
     participantID: String(r[1] || ""),
     fullName: String(r[2] || ""),
