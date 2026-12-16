@@ -46,6 +46,11 @@ function doGet(e) {
       .setTitle("AI Smart Grouping - Admin")
       .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.DEFAULT);
   }
+  if (e && e.parameter && e.parameter.page === "results") {
+    return HtmlService.createHtmlOutputFromFile("Results")
+      .setTitle("ผลการจัดกลุ่มผู้เรียน - AI Smart Grouping")
+      .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.DEFAULT);
+  }
   return ContentService.createTextOutput(JSON.stringify({
     success: true,
     message: "AI Smart Grouping API is ready",
@@ -245,6 +250,15 @@ function adminCreateBalancedGroups(password) {
     });
     if (groupRows.length) groupSheet.getRange(2,1,groupRows.length,5).setValues(groupRows);
     if (resultRows.length) resultSheet.getRange(resultSheet.getLastRow()+1,1,resultRows.length,8).setValues(resultRows);
+    // รอบใหม่ต้องรอผู้ดูแลอนุมัติก่อนเผยแพร่
+    const settingsSheet = ss.getSheetByName("Settings");
+    const settingRows = settingsSheet.getDataRange().getValues();
+    for (let si=1; si<settingRows.length; si++) {
+      if (String(settingRows[si][0]) === "RESULT_PUBLISHED") {
+        settingsSheet.getRange(si+1,2).setValue(false);
+        break;
+      }
+    }
     SpreadsheetApp.flush();
 
     return {
@@ -437,4 +451,23 @@ function testGeminiConnection() {
     results.push(model+" => HTTP "+response.getResponseCode()+" "+response.getContentText().substring(0,180));
   });
   Logger.log(results.join("\n"));
+}
+
+
+// ส่งออกเฉพาะผลรอบล่าสุดที่ผู้ดูแลเผยแพร่แล้ว
+function getPublishedGroupsPublic() {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Results");
+  if (!sheet) return {published:false, groups:[]};
+  const rows = sheet.getDataRange().getValues().slice(1)
+    .filter(r => r[0] && (r[6] === true || String(r[6]).toLowerCase() === "true"));
+  if (!rows.length) return {published:false, groups:[]};
+  const latestRun = String(rows[rows.length-1][0]);
+  const selected = rows.filter(r => String(r[0]) === latestRun);
+  const map = {};
+  selected.forEach(r => {
+    const id = String(r[3]);
+    if (!map[id]) map[id] = {groupID:id, groupName:String(r[4]), members:[]};
+    map[id].members.push({fullName:String(r[2] || "")});
+  });
+  return {published:true, groups:Object.keys(map).sort().map(k=>map[k])};
 }
