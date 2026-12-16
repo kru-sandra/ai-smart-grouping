@@ -127,14 +127,60 @@ input[type=text],textarea,select{min-height:46px;border-radius:11px;padding:10px
  * ขั้นต่อไป: ใส่ URL ของ Google Apps Script Web App ใน CONFIG.appsScriptUrl
  * ห้ามใส่ AI API Key หรือรหัสผ่านใด ๆ ในไฟล์หน้าเว็บนี้
  */
-const CONFIG = { appsScriptUrl: "" };
+const CONFIG = { appsScriptUrl: "https://script.google.com/macros/s/AKfycbw2VS79SGkz6VkABZashPJcB_v7UBE4udKdoW3Thv2d-zuniFHHdHcI60n8UyfaVniy/exec" };
 const form=document.getElementById("learnerForm"),steps=[...document.querySelectorAll(".step")],bars=[...document.querySelectorAll(".progress span")];
 let current=0;
 function showStep(i){current=i;bars.forEach((b,n)=>b.classList.toggle("active",n<=i));}
 function validateStep(){for(const el of form.querySelectorAll("input,select,textarea")){if(el.required&&el.type!=="checkbox"&&el.type!=="radio"&&!el.checkValidity()){el.reportValidity();el.scrollIntoView({behavior:"smooth",block:"center"});return false;}}for(const name of ["phoneSkill","computerSkill","aiLevel"]){if(!form.querySelector('input[name="'+name+'"]:checked')){alert("กรุณาตอบคำถามให้ครบก่อนดำเนินการต่อ");return false;}}return true;}
 document.getElementById("prev").addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));
-document.getElementById("next").textContent="ตรวจสอบข้อมูล";
-document.getElementById("next").addEventListener("click",async()=>{if(!validateStep())return;if(!document.getElementById("consent").checked){alert("กรุณายืนยันการใช้ข้อมูลก่อนดำเนินการต่อ");return;}alert("กรอกข้อมูลครบแล้วค่ะ ขั้นตอนเชื่อมต่อ Google Sheets จะเปิดใช้งานหลังตั้งค่าระบบบันทึกข้อมูลเสร็จ");});
+const submitButton=document.getElementById("next");
+const statusBox=document.getElementById("formStatus");
+submitButton.textContent="ส่งข้อมูล";
+submitButton.addEventListener("click",async()=>{
+  if(!validateStep())return;
+  if(!document.getElementById("consent").checked){alert("กรุณายืนยันการใช้ข้อมูลก่อนดำเนินการต่อ");return;}
+  if(!CONFIG.appsScriptUrl){alert("ยังไม่ได้ตั้งค่าการเชื่อมต่อ Google Sheets");return;}
+  const selected=(name)=>[...form.querySelectorAll('input[name="'+name+'"]:checked')].map(x=>x.value);
+  const payload={
+    fullName:document.getElementById("fullName").value.trim(),
+    ageRange:document.getElementById("ageRange").value,
+    phoneSkill:form.querySelector('input[name="phoneSkill"]:checked')?.value||"",
+    computerSkill:form.querySelector('input[name="computerSkill"]:checked')?.value||"",
+    aiTools:selected("aiTools"),
+    aiOther:document.getElementById("aiOther").value.trim(),
+    aiLevel:form.querySelector('input[name="aiLevel"]:checked')?.value||"",
+    occupation:document.getElementById("occupation").value,
+    occupationOther:document.getElementById("occupationOther").value.trim(),
+    learningGoals:selected("learningGoals"),
+    goalOther:document.getElementById("goalOther").value.trim(),
+    expectation:document.getElementById("expectation").value.trim(),
+    concerns:document.getElementById("concerns").value.trim(),
+    device:document.getElementById("device").value,
+    helpStyle:"",
+    consent:document.getElementById("consent").checked
+  };
+  submitButton.disabled=true;
+  submitButton.textContent="กำลังส่งข้อมูล...";
+  statusBox.textContent="กำลังส่งข้อมูลไปยัง Google Sheets กรุณาอย่าปิดหน้านี้";
+  try{
+    // Apps Script cross-origin endpoint: send as text/plain to avoid a CORS preflight.
+    // no-cors returns an opaque response, so the spreadsheet must be checked during the first live test.
+    await fetch(CONFIG.appsScriptUrl,{
+      method:"POST",
+      mode:"no-cors",
+      headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify(payload)
+    });
+    form.style.display="none";
+    document.getElementById("success").style.display="block";
+    document.getElementById("success").querySelector("h2").textContent="ส่งคำขอข้อมูลแล้ว";
+    document.getElementById("success").querySelector("p").textContent="ระบบส่งคำขอไปยัง Google Sheets แล้ว กรุณารอผู้จัดตรวจสอบการบันทึกข้อมูล";
+  }catch(error){
+    statusBox.textContent="ส่งข้อมูลไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง";
+    submitButton.disabled=false;
+    submitButton.textContent="ลองส่งอีกครั้ง";
+  }
+});
 document.getElementById("occupation").addEventListener("change",e=>document.getElementById("occupationOther").hidden=e.target.value!=="อื่น ๆ");
 document.querySelectorAll('input[name="aiTools"]').forEach(x=>x.addEventListener("change",()=>{document.getElementById("aiOther").hidden=!document.querySelector('input[name="aiTools"][value="อื่น ๆ"]').checked;}));
 document.querySelectorAll('input[name="learningGoals"]').forEach(x=>x.addEventListener("change",()=>{document.getElementById("goalOther").hidden=!document.querySelector('input[name="learningGoals"][value="อื่น ๆ"]').checked;}));
