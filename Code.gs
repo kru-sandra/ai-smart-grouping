@@ -70,7 +70,7 @@ function doPost(e) {
     const data = JSON.parse(e.postData.contents);
     if (!data.submissionId || !data.fullName || !data.ageRange ||
         !data.occupation || !data.phoneSkill || !data.computerSkill ||
-        !data.aiLevel || !data.expectation || data.consent !== true) {
+        !data.aiLevel || !data.expectation) {
       throw new Error("กรุณากรอกข้อมูลที่จำเป็นให้ครบ");
     }
 
@@ -94,7 +94,7 @@ function doPost(e) {
       data.phoneSkill, data.computerSkill, aiTools, data.aiLevel,
       data.occupation, data.occupationOther || "", learningGoals,
       data.goalOther || "", data.expectation, data.concerns || "",
-      data.device || "", data.helpStyle || "", true, "NEW"
+      data.device || "", data.helpStyle || "", "", "NEW"
     ]);
     SpreadsheetApp.flush();
     props.setProperty(key, participantID);
@@ -208,7 +208,7 @@ function adminCreateBalancedGroups(password) {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const participantSheet = ss.getSheetByName("Participants");
     const values = participantSheet.getDataRange().getValues();
-    const people = values.slice(1).filter(r => r[1] && (r[16] === true || String(r[16]).toLowerCase() === "true"))
+    const people = values.slice(1).filter(r => r[1])
       .map(r => ({
         id:String(r[1]), age:String(r[3] || ""), phone:String(r[4] || ""),
         computer:String(r[5] || ""), aiTools:String(r[6] || ""), ai:String(r[7] || ""),
