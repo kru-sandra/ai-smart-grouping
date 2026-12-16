@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Smart Grouping | ลงทะเบียนผู้เรียน</title>
+<meta name="description" content="แบบฟอร์มข้อมูลผู้เรียนเพื่อจัดกลุ่มการเรียนรู้แบบคละทักษะ">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--primary:#5b4bd8;--primary-dark:#4635bd;--ink:#20243a;--muted:#667085;--line:#e5e7ef;--bg:#f5f6fb;--white:#fff;--soft:#f0efff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Sarabun",sans-serif;font-size:17px;line-height:1.6}
+.wrap{max-width:850px;margin:38px auto;padding:0 18px}.top{text-align:center;margin-bottom:22px}.tag{display:inline-block;background:var(--soft);color:var(--primary-dark);border-radius:999px;padding:5px 14px;font-size:14px;font-weight:700}.top h1{font-size:30px;line-height:1.25;margin:12px 0 8px}.top p{color:var(--muted);margin:0}
+.card{background:var(--white);border:1px solid var(--line);border-radius:20px;padding:26px;box-shadow:0 8px 30px #24245a0a}
+.progress{display:flex;gap:8px;margin-bottom:24px}.progress span{height:6px;flex:1;border-radius:9px;background:#e7e8ef}.progress span.active{background:var(--primary)}
+.step{display:none}.step.active{display:block}.step-head{display:flex;align-items:center;gap:12px;margin:0 0 22px}.num{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:var(--soft);color:var(--primary);font-weight:700}.step-head h2{font-size:22px;margin:0}
+.field{margin:0 0 20px}.field>label,.legend{display:block;font-weight:700;margin-bottom:7px}.hint{display:block;color:var(--muted);font-size:14px;margin-top:4px}
+input[type=text],textarea,select{width:100%;border:1px solid #cfd3df;border-radius:11px;padding:12px 14px;font:inherit;color:var(--ink);background:#fff;min-height:48px}textarea{min-height:112px;resize:vertical}input:focus,textarea:focus,select:focus{outline:3px solid #5b4bd826;border-color:var(--primary)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.options{display:grid;grid-template-columns:1fr 1fr;gap:9px}.option{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--line);border-radius:11px;padding:10px 12px;cursor:pointer;min-height:48px}.option:has(input:checked){border-color:var(--primary);background:#f7f6ff}.option input{width:18px;height:18px;margin:4px 0 0;accent-color:var(--primary);flex:0 0 auto}.other{margin-top:9px}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}button{border:0;border-radius:12px;padding:12px 22px;font:600 17px "Sarabun",sans-serif;cursor:pointer;min-height:48px}.btn-primary{background:var(--primary);color:#fff}.btn-primary:hover{background:var(--primary-dark)}.btn-secondary{background:#f0f1f6;color:#34394b}.btn-primary:disabled{opacity:.55;cursor:not-allowed}.notice{margin-top:18px;background:#f7f8fc;border-radius:12px;padding:12px 14px;color:var(--muted);font-size:14px}.success{display:none;text-align:center;padding:36px 10px}.success h2{font-size:25px;color:#18794e}.required{color:#c53b55}
+@media(max-width:620px){.wrap{margin:20px auto}.card{padding:19px}.top h1{font-size:26px}.grid,.options{grid-template-columns:1fr}.step-head h2{font-size:20px}.nav button{flex:1}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="top"><span class="tag">AI WORKSHOP</span><h1>แบบฟอร์มข้อมูลผู้เรียน</h1><p>ข้อมูลนี้ช่วยให้เราจัดกลุ่มคละทักษะ เพื่อให้ทุกคนเรียนรู้และช่วยเหลือกัน</p></header>
+<form class="card" id="learnerForm">
+<div class="progress" aria-label="ความคืบหน้า"><span class="active"></span><span></span><span></span><span></span></div>
+<section class="step active">
+<div class="step-head"><span class="num">1</span><h2>ข้อมูลพื้นฐาน</h2></div>
+<div class="grid">
+<div class="field"><label for="fullName">ชื่อ–นามสกุล <span class="required">*</span></label><input id="fullName" name="fullName" type="text" required maxlength="120" placeholder="กรอกชื่อ–นามสกุล"></div>
+<div class="field"><label for="ageRange">ช่วงอายุ <span class="required">*</span></label><select id="ageRange" name="ageRange" required><option value="">เลือกช่วงอายุ</option><option>ต่ำกว่า 25 ปี</option><option>25–30 ปี</option><option>31–40 ปี</option><option>41–50 ปี</option><option>51–60 ปี</option><option>มากกว่า 60 ปี</option></select></div>
+<div class="field"><label for="occupation">อาชีพปัจจุบัน <span class="required">*</span></label><select id="occupation" name="occupation" required><option value="">เลือกอาชีพ</option><option>พนักงานประจำ</option><option>เจ้าของธุรกิจ</option><option>ค้าขายออนไลน์</option><option>อาชีพอิสระ</option><option>ว่างงาน / กำลังหางาน</option><option>นักเรียน / นักศึกษา</option><option>เกษียณอายุ</option><option>อื่น ๆ</option></select><input class="other" id="occupationOther" name="occupationOther" type="text" maxlength="120" placeholder="ระบุอาชีพเพิ่มเติม" hidden></div>
+<div class="field"><label for="device">อุปกรณ์ที่นำมาเรียน</label><select id="device" name="device"><option value="">เลือกอุปกรณ์</option><option>โทรศัพท์ Android</option><option>iPhone</option><option>Notebook</option><option>คอมพิวเตอร์ตั้งโต๊ะ</option><option>โทรศัพท์และ Notebook</option><option>อื่น ๆ</option></select></div>
+</div>
+</section>
+<section class="step">
+<div class="step-head"><span class="num">2</span><h2>ทักษะและประสบการณ์</h2></div>
+<div class="field"><span class="legend">ทักษะการใช้โทรศัพท์มือถือ <span class="required">*</span></span><div class="options"><label class="option"><input type="radio" name="phoneSkill" value="ต้องการความช่วยเหลือ" required><span>ต้องการความช่วยเหลือ</span></label><label class="option"><input type="radio" name="phoneSkill" value="ใช้งานพื้นฐานได้" ><span>ใช้งานพื้นฐานได้</span></label><label class="option"><input type="radio" name="phoneSkill" value="ใช้งานได้ดี" ><span>ใช้งานได้ดี</span></label><label class="option"><input type="radio" name="phoneSkill" value="คล่องแคล่ว ใช้แอปต่าง ๆ ได้" ><span>คล่องแคล่ว ใช้แอปต่าง ๆ ได้</span></label></div></div>
+<div class="field"><span class="legend">ทักษะการใช้คอมพิวเตอร์ <span class="required">*</span></span><div class="options"><label class="option"><input type="radio" name="computerSkill" value="ไม่เคยใช้ / ไม่ค่อยถนัด" required><span>ไม่เคยใช้ / ไม่ค่อยถนัด</span></label><label class="option"><input type="radio" name="computerSkill" value="ใช้งานพื้นฐานได้" ><span>ใช้งานพื้นฐานได้</span></label><label class="option"><input type="radio" name="computerSkill" value="ใช้งานได้ดี" ><span>ใช้งานได้ดี</span></label><label class="option"><input type="radio" name="computerSkill" value="คล่องแคล่ว ใช้หลายโปรแกรมได้" ><span>คล่องแคล่ว ใช้หลายโปรแกรมได้</span></label></div></div>
+<div class="field"><span class="legend">คุณเคยใช้ AI ตัวไหนบ้าง? (เลือกได้หลายข้อ)</span><div class="options"><label class="option"><input type="checkbox" name="aiTools" value="ChatGPT"><span>ChatGPT</span></label><label class="option"><input type="checkbox" name="aiTools" value="Gemini"><span>Gemini</span></label><label class="option"><input type="checkbox" name="aiTools" value="Flow AI"><span>Flow AI</span></label><label class="option"><input type="checkbox" name="aiTools" value="ไม่เคยใช้ AI"><span>ไม่เคยใช้ AI</span></label><label class="option"><input type="checkbox" name="aiTools" value="อื่น ๆ"><span>อื่น ๆ</span></label></div><input class="other" id="aiOther" name="aiOther" type="text" maxlength="160" placeholder="ระบุชื่อ AI อื่น ๆ" hidden></div>
+<div class="field"><span class="legend">คุณใช้งาน AI ได้ระดับไหน? <span class="required">*</span></span><div class="options"><label class="option"><input type="radio" name="aiLevel" value="ไม่เคยใช้งาน" required><span>ไม่เคยใช้งาน</span></label><label class="option"><input type="radio" name="aiLevel" value="เคยทดลองใช้บ้าง" ><span>เคยทดลองใช้บ้าง</span></label><label class="option"><input type="radio" name="aiLevel" value="ใช้งานได้ด้วยตัวเอง" ><span>ใช้งานได้ด้วยตัวเอง</span></label><label class="option"><input type="radio" name="aiLevel" value="ใช้งานคล่อง สามารถสอนคนอื่นได้" ><span>ใช้งานคล่อง สามารถสอนคนอื่นได้</span></label></div></div>
+</section>
+<section class="step">
+<div class="step-head"><span class="num">3</span><h2>เป้าหมายการเรียน</h2></div>
+<div class="field"><span class="legend">คุณต้องการนำ AI ไปใช้ประโยชน์ด้านใด? (เลือกได้หลายข้อ)</span><div class="options"><label class="option"><input type="checkbox" name="learningGoals" value="สร้างคอนเทนต์ด้วย AI"><span>สร้างคอนเทนต์ด้วย AI</span></label><label class="option"><input type="checkbox" name="learningGoals" value="หารายได้เสริม"><span>หารายได้เสริม</span></label><label class="option"><input type="checkbox" name="learningGoals" value="สร้างธุรกิจออนไลน์"><span>สร้างธุรกิจออนไลน์</span></label><label class="option"><input type="checkbox" name="learningGoals" value="ใช้ AI ในงานประจำ"><span>ใช้ AI ในงานประจำ</span></label><label class="option"><input type="checkbox" name="learningGoals" value="เริ่มต้นเรียนรู้ AI"><span>เริ่มต้นเรียนรู้ AI</span></label><label class="option"><input type="checkbox" name="learningGoals" value="ต่อยอดธุรกิจเดิม"><span>ต่อยอดธุรกิจเดิม</span></label><label class="option"><input type="checkbox" name="learningGoals" value="อื่น ๆ"><span>อื่น ๆ</span></label></div><input class="other" id="goalOther" name="goalOther" type="text" maxlength="200" placeholder="ระบุเป้าหมายเพิ่มเติม" hidden></div>
+<div class="notice">เลือกได้มากกว่าหนึ่งข้อ เพื่อให้เราเข้าใจเป้าหมายของคุณได้ครบถ้วน</div>
+</section>
+<section class="step">
+<div class="step-head"><span class="num">4</span><h2>ความคาดหวังจากการเรียน</h2></div>
+<div class="field"><label for="expectation">1. คุณคาดหวังว่าจะได้อะไรจากการเรียนครั้งนี้? <span class="required">*</span></label><textarea id="expectation" name="expectation" required maxlength="1500" placeholder="เช่น อยากสร้างคลิปด้วย AI เพื่อนำไปขายสินค้า"></textarea></div>
+<div class="field"><label for="concerns">2. คุณมีปัญหาหรือกังวลเรื่องอะไรในการใช้ AI หรือเทคโนโลยีบ้าง?</label><textarea id="concerns" name="concerns" maxlength="1500" placeholder="เช่น ใช้คอมพิวเตอร์ไม่คล่อง หรือไม่เข้าใจการเขียน Prompt"></textarea></div>
+<div class="field"><label class="option"><input type="checkbox" id="consent" required><span>ยินยอมให้ใช้ข้อมูลนี้เพื่อวิเคราะห์และจัดกลุ่มการเรียนรู้ <span class="required">*</span></span></label><span class="hint">ข้อมูลจะใช้เพื่อจัดกิจกรรมการเรียนรู้และแสดงรายชื่อกลุ่มตามที่ผู้จัดแจ้งไว้</span></div>
+</section>
+<div class="nav"><button class="btn-secondary" type="button" id="prev" disabled>ย้อนกลับ</button><button class="btn-primary" type="button" id="next">ถัดไป</button></div>
+<div id="formStatus" class="notice" role="status">กรุณากรอกข้อมูลตามความเป็นจริง ช่องที่มีเครื่องหมาย * จำเป็นต้องกรอก</div>
+</form>
+<section class="card success" id="success" aria-live="polite"><h2>ส่งข้อมูลเรียบร้อยแล้ว</h2><p>ขอบคุณที่ลงทะเบียนเข้าร่วมกิจกรรม</p><p>ผู้จัดจะประกาศผลการจัดกลุ่มเมื่อดำเนินการเรียบร้อยแล้ว</p></section>
+</main>
+<script>
+/*
+ * ขั้นต่อไป: ใส่ URL ของ Google Apps Script Web App ใน CONFIG.appsScriptUrl
+ * ห้ามใส่ AI API Key หรือรหัสผ่านใด ๆ ในไฟล์หน้าเว็บนี้
+ */
+const CONFIG = { appsScriptUrl: "" };
+const form=document.getElementById("learnerForm"),steps=[...document.querySelectorAll(".step")],bars=[...document.querySelectorAll(".progress span")];
+let current=0;
+function showStep(i){current=i;steps.forEach((s,n)=>s.classList.toggle("active",n===i));bars.forEach((b,n)=>b.classList.toggle("active",n<=i));document.getElementById("prev").disabled=i===0;document.getElementById("next").textContent=i===steps.length-1?"ส่งข้อมูล":"ถัดไป";window.scrollTo({top:0,behavior:"smooth"});}
+function validateStep(){const fields=[...steps[current].querySelectorAll("input,select,textarea")].filter(x=>x.required&&x.type!=="checkbox"&&x.type!=="radio");for(const el of fields){if(!el.checkValidity()){el.reportValidity();return false;}}for(const name of ["phoneSkill","computerSkill","aiLevel"]){const el=steps[current].querySelector('input[name="'+name+'"][required]');if(el&&!steps[current].querySelector('input[name="'+name+'"]:checked')){el.focus();alert("กรุณาเลือกคำตอบให้ครบก่อนดำเนินการต่อ");return false;}}return true;}
+document.getElementById("prev").addEventListener("click",()=>showStep(Math.max(0,current-1)));
+document.getElementById("next").addEventListener("click",async()=>{if(!validateStep())return;if(current<steps.length-1){showStep(current+1);return;}if(!document.getElementById("consent").checked){alert("กรุณายืนยันการใช้ข้อมูลก่อนส่ง");return;}if(!CONFIG.appsScriptUrl){alert("แบบฟอร์มตัวอย่างพร้อมแล้ว แต่ยังไม่ได้เชื่อม Google Sheets กรุณารอการตั้งค่าการเชื่อมต่อ");return;}});
+document.getElementById("occupation").addEventListener("change",e=>document.getElementById("occupationOther").hidden=e.target.value!=="อื่น ๆ");
+document.querySelectorAll('input[name="aiTools"]').forEach(x=>x.addEventListener("change",()=>{document.getElementById("aiOther").hidden=!document.querySelector('input[name="aiTools"][value="อื่น ๆ"]').checked;}));
+document.querySelectorAll('input[name="learningGoals"]').forEach(x=>x.addEventListener("change",()=>{document.getElementById("goalOther").hidden=!document.querySelector('input[name="learningGoals"][value="อื่น ๆ"]').checked;}));
+showStep(0);
+</script>
+</body></html>
