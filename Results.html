@@ -1,21 +1,86 @@
 <!doctype html>
 <html lang="th">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ผลการจัดกลุ่มผู้เรียน</title>
-<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#5546c7">
+<title>ประกาศผลการจัดกลุ่มผู้เรียน | AI Smart Grouping</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}body{margin:0;padding:24px;background:linear-gradient(135deg,#eef0ff,#faf9fd 55%,#eaf8f2);font:16px Sarabun,sans-serif;color:#28263d}.wrap{max-width:960px;margin:20px auto}.head,.group{background:#fff;border:1px solid #e9e7f2;border-radius:20px;padding:22px;margin-bottom:16px;box-shadow:0 10px 30px #29245b0a}.head{text-align:center}.head h1{margin:0;color:#594ac7}.muted{color:#77758b}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.group h2{margin:0 0 12px;color:#6554d9}.member{padding:10px 0;border-top:1px solid #efedf5}.empty{text-align:center;padding:32px;background:#fff;border-radius:18px}@media(max-width:600px){body{padding:12px}.grid{grid-template-columns:1fr}.head,.group{padding:17px}}
-</style></head>
-<body><main class="wrap">
-<section class="head"><h1>AI Smart Grouping</h1><p class="muted">ผลการจัดกลุ่มผู้เรียน</p></section>
-<div id="result"><div class="empty">กำลังตรวจสอบผลการจัดกลุ่ม...</div></div>
+:root{font-family:'Sarabun',sans-serif;color:#24233b;background:#f6f7fc;font-synthesis:none}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 10% 0%,#e8e5ff 0,transparent 36%),radial-gradient(ellipse at 100% 20%,#e0f6ee 0,transparent 30%),#f7f8fc}
+.wrap{width:min(100% - 32px,980px);margin:0 auto;padding:38px 0 56px}
+.hero{position:relative;overflow:hidden;padding:34px 30px;border-radius:28px;color:white;background:linear-gradient(120deg,#40349f,#6556d9 58%,#8377ec);box-shadow:0 18px 42px #5546c733}
+.hero:after{content:"";position:absolute;width:250px;height:250px;border:1px solid #ffffff25;border-radius:50%;right:-65px;top:-120px;box-shadow:0 0 0 28px #ffffff0c,0 0 0 58px #ffffff08}
+.brand{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid #ffffff45;border-radius:99px;background:#ffffff18;font-size:13px;font-weight:600;letter-spacing:.2px}
+.hero h1{position:relative;margin:17px 0 5px;font-size:clamp(26px,5vw,38px);line-height:1.25;font-weight:800}
+.hero p{position:relative;margin:0;color:#e9e7ff;font-size:16px}
+.intro{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:22px 2px 15px}
+.intro h2{margin:0;font-size:20px;color:#302d52}
+.intro p{margin:3px 0 0;color:#77778e;font-size:14px}
+.count{flex:none;padding:8px 14px;border-radius:99px;background:#eeecff;color:#584ac4;font-size:14px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.group{overflow:hidden;background:#fff;border:1px solid #e9eaf2;border-radius:22px;box-shadow:0 8px 24px #26234b0a;transition:transform .2s,box-shadow .2s}
+.group:hover{transform:translateY(-2px);box-shadow:0 14px 30px #26234b12}
+.group-top{display:flex;align-items:center;gap:13px;padding:19px 20px;background:linear-gradient(110deg,#f1efff,#faf9ff);border-bottom:1px solid #efedf8}
+.group:nth-child(2) .group-top{background:linear-gradient(110deg,#eaf8f3,#f8fcfa)}
+.group:nth-child(3) .group-top{background:linear-gradient(110deg,#fff3e9,#fffaf5)}
+.group:nth-child(4) .group-top{background:linear-gradient(110deg,#eaf4ff,#f8fbff)}
+.group-icon{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:14px;background:#6556d9;color:white;font-size:19px;font-weight:800;box-shadow:0 5px 12px #6556d933}
+.group:nth-child(2) .group-icon{background:#319879;box-shadow:0 5px 12px #31987933}
+.group:nth-child(3) .group-icon{background:#d58a45;box-shadow:0 5px 12px #d58a4533}
+.group:nth-child(4) .group-icon{background:#4388c9;box-shadow:0 5px 12px #4388c933}
+.group-title{min-width:0;flex:1}
+.group-title h3{margin:0;color:#302d52;font-size:19px;font-weight:800}
+.group-title span{color:#77778e;font-size:13px}
+.members{padding:5px 20px 12px}
+.member{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #f0f0f5}
+.member:last-child{border-bottom:0}
+.num{display:grid;place-items:center;width:29px;height:29px;flex:none;border-radius:10px;background:#f0efff;color:#5c50c8;font-size:13px;font-weight:700}
+.member-name{color:#34334b;font-size:16px;font-weight:600;overflow-wrap:anywhere}
+.footer{margin-top:22px;text-align:center;color:#8b8a9e;font-size:13px}
+.empty,.error{margin-top:22px;padding:34px 22px;text-align:center;background:#fff;border:1px solid #e9eaf2;border-radius:22px;box-shadow:0 8px 24px #26234b0a}
+.empty .symbol{font-size:34px}
+.empty h2{margin:10px 0 5px;color:#302d52;font-size:21px}
+.empty p,.error p{margin:0;color:#77778e}
+.error{color:#a33d4d}
+.actions{display:flex;justify-content:center;margin-top:22px}
+.refresh{border:0;border-radius:99px;padding:11px 20px;background:#fff;color:#5546c7;font:600 14px Sarabun,sans-serif;box-shadow:0 5px 18px #26234b12;cursor:pointer}
+.refresh:hover{background:#f0efff}
+@media(max-width:640px){.wrap{width:min(100% - 22px,980px);padding:18px 0 36px}.hero{padding:26px 21px;border-radius:22px}.grid{grid-template-columns:1fr;gap:13px}.intro{align-items:flex-start}.intro h2{font-size:18px}.group-top{padding:16px 17px}.members{padding:4px 17px 9px}.member-name{font-size:15px}}
+@media print{body{background:#fff}.wrap{width:100%;padding:0}.hero{box-shadow:none;print-color-adjust:exact;-webkit-print-color-adjust:exact}.group{break-inside:avoid;box-shadow:none}.actions{display:none}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="hero">
+  <div class="brand">✦ AI SMART GROUPING</div>
+  <h1>ประกาศผลการจัดกลุ่มผู้เรียน</h1>
+  <p>ตรวจสอบรายชื่อสมาชิกในกลุ่มของคุณได้ที่นี่</p>
+</header>
+<div id="result" aria-live="polite">
+  <div class="empty"><div class="symbol">⏳</div><h2>กำลังโหลดผลการจัดกลุ่ม</h2><p>โปรดรอสักครู่...</p></div>
+</div>
+<div class="actions"><button class="refresh" type="button" onclick="window.location.reload()">↻ รีเฟรชผลลัพธ์</button></div>
+<footer class="footer">AI Smart Grouping · จัดกลุ่มเพื่อการเรียนรู้ร่วมกัน</footer>
 </main>
 <script>
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 google.script.run.withSuccessHandler(function(data){
- const root=document.getElementById("result");
- if(!data||!data.published||!data.groups||!data.groups.length){root.innerHTML='<div class="empty"><h2>ยังไม่มีผลการจัดกลุ่ม</h2><p class="muted">ผู้จัดอบรมยังไม่ได้เผยแพร่ผลการจัดกลุ่ม</p></div>';return;}
- root.innerHTML='<div class="grid">'+data.groups.map(g=>'<section class="group"><h2>'+esc(g.groupName)+'</h2><div class="muted">'+g.members.length+' คน</div>'+g.members.map((m,i)=>'<div class="member">'+(i+1)+'. '+esc(m.fullName)+'</div>').join("")+'</section>').join("")+'</div>';
-}).withFailureHandler(function(err){document.getElementById("result").innerHTML='<div class="empty">ไม่สามารถโหลดผลได้: '+esc(err.message||err)+'</div>';}).getPublishedGroupsPublic();
-</script></body></html>
+  const root=document.getElementById("result");
+  if(!data||!data.published||!data.groups||!data.groups.length){
+    root.innerHTML='<section class="empty"><div class="symbol">📋</div><h2>ยังไม่มีผลการจัดกลุ่ม</h2><p>ผู้จัดอบรมยังไม่ได้เผยแพร่ผลการจัดกลุ่ม</p></section>';
+    return;
+  }
+  const total=data.groups.reduce((sum,g)=>sum+(Array.isArray(g.members)?g.members.length:0),0);
+  root.innerHTML='<div class="intro"><div><h2>กลุ่มการเรียนรู้</h2><p>รายชื่อสมาชิกแยกตามกลุ่ม</p></div><div class="count">'+data.groups.length+' กลุ่ม · '+total+' คน</div></div><div class="grid">'+data.groups.map((g,i)=>{
+    const members=Array.isArray(g.members)?g.members:[];
+    return '<section class="group"><div class="group-top"><div class="group-icon">'+(i+1)+'</div><div class="group-title"><h3>'+esc(g.groupName||('กลุ่มที่ '+(i+1)))+'</h3><span>สมาชิก '+members.length+' คน</span></div></div><div class="members">'+members.map((m,j)=>'<div class="member"><span class="num">'+(j+1)+'</span><span class="member-name">'+esc(m.fullName)+'</span></div>').join("")+'</div></section>';
+  }).join("")+'</div>';
+}).withFailureHandler(function(err){
+  document.getElementById("result").innerHTML='<section class="error"><h2>ไม่สามารถโหลดผลการจัดกลุ่มได้</h2><p>'+esc(err&&err.message?err.message:err)+'</p></section>';
+}).getPublishedGroupsPublic();
+</script>
+</body>
+</html>
