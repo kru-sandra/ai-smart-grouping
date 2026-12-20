@@ -73,7 +73,11 @@ body{margin:0;font-family:"Sarabun",sans-serif;color:var(--ink);background:linea
 .workshop3-card .prompt-content{width:100%}
 /* Workshop 4: keep the example preview above the prompt on every screen */
 .workshop4-card{grid-template-columns:minmax(0,1fr)}
-.workshop4-card .workshop4-example{width:100%;min-height:180px}
+.workshop4-card .workshop4-example{width:100%;min-height:180px;padding:20px 22px;border:1px solid #e2d8ff;border-radius:19px;background:linear-gradient(145deg,#fff 0%,#f8f5ff 100%);color:#342b62;text-align:left}
+.workshop4-example-title{margin:0 0 13px;color:#4d35a0;font-size:20px}
+.workshop4-result p{margin:0 0 12px;white-space:normal;overflow-wrap:anywhere}
+.workshop4-result p:last-child{margin-bottom:0}
+@media(max-width:700px){.workshop4-card .workshop4-example{padding:15px 14px;border-radius:15px}.workshop4-example-title{font-size:18px}.workshop4-result p{font-size:14px;line-height:1.75}}
 </style>
 
 <style id="mobile-layout-fix-2026">
@@ -201,8 +205,19 @@ body{width:100%;max-width:100%;min-width:0;overflow-x:hidden}
 <section aria-labelledby="workshop4">
   <div class="section-title"><span class="workshop">▶ Workshop 4</span><h2 id="workshop4">ฝึกเขียน Prompt : สร้างโพสต์ขายครีมกันแดด KA</h2></div>
   <article class="prompt-card workshop4-card">
-    <div class="sample-image workshop4-example">
-      <div class="placeholder"><strong>พื้นที่แสดงตัวอย่างผลงาน</strong><small>เว้นไว้สำหรับใส่ภาพตัวอย่างภายหลัง</small></div>
+    <div class="workshop4-example">
+      <h3 class="workshop4-example-title">ตัวอย่างผลงานที่ได้จาก AI</h3>
+      <div class="workshop4-result">
+        <p>☀️ <strong>แดดแรงแค่ไหน ก็อย่าลืมดูแลผิวด้วยครีมกันแดดนะคะ!</strong> 💕</p>
+        <p>สาววัยทำงานที่กำลังมองหาครีมกันแดดสำหรับใช้ในชีวิตประจำวัน ลองเลย!</p>
+        <p>💛 <strong>KA ครีมกันแดด SPF 50+</strong></p>
+        <p>ตัวช่วยสำหรับวันที่ต้องออกไปทำงานหรือใช้ชีวิตประจำวัน ด้วยจุดเด่นที่น่าสนใจ</p>
+        <p>✨ SPF 50+<br>✨ เนื้อสัมผัสบางเบา<br>✨ ขนาด 15 กรัม พกพาสะดวก</p>
+        <p>💰 <strong>ราคาเพียง 95 บาทเท่านั้น!</strong></p>
+        <p>ราคาเบา ๆ สบายกระเป๋า ใครกำลังมองหาครีมกันแดด KA อย่าพลาดนะคะ ❤️</p>
+        <p>📩 สนใจสั่งซื้อหรือสอบถามเพิ่มเติม ทักแชตมาได้เลยค่ะ</p>
+        <p><strong>อยากได้ ทักเลย! แม่ค้าพร้อมตอบค่ะ 🥰</strong></p>
+      </div>
     </div>
     <div class="prompt-content">
       <div class="prompt-heading"><span class="icon">▤</span> Prompt ตามโครงสร้าง</div>
