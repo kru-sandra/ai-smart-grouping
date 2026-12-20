@@ -50,6 +50,50 @@ body{margin:0;font-family:"Sarabun",sans-serif;color:var(--ink);background:linea
   <img src="images/prompt-banner-elegant.webp" alt="PROMPT สำหรับใช้งาน โดยครูแซนดร้า">
 </header>
 
+
+<style>
+/* R + T + C + F learning diagram */
+.prompt-framework{margin:28px 0 34px;padding:25px;border:1px solid #ded4ff;border-radius:24px;background:linear-gradient(145deg,#fff 0%,#f8f5ff 100%);box-shadow:0 12px 34px #47318f12}
+.framework-heading{text-align:center;margin-bottom:18px}
+.framework-heading .mini{display:inline-block;padding:5px 13px;border-radius:999px;background:#eee8ff;color:#6544d6;font-size:12px;font-weight:800;letter-spacing:.08em}
+.framework-heading h2{margin:9px 0 4px;font-size:clamp(22px,3vw,30px);color:#30235f}
+.framework-heading p{margin:0;color:#81769d;font-size:14px}
+.framework-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.framework-item{padding:17px 13px;border:1px solid #e6defa;border-radius:17px;background:#fff;text-align:center;min-width:0}
+.framework-item .letter{width:42px;height:42px;margin:0 auto 9px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(135deg,#8157e9,#4d2cb0);color:#fff;font-size:22px;font-weight:800}
+.framework-item strong{display:block;font-size:16px;color:#4d35a0}
+.framework-item b{display:block;margin:3px 0 7px;font-size:14px;color:#30235f}
+.framework-item small{display:block;color:#82789c;font-size:12px;line-height:1.5}
+.framework-equation{margin:17px 0 0;padding:13px 16px;border-radius:14px;background:#eee9ff;color:#4d35a0;text-align:center;font-weight:800;font-size:clamp(14px,2vw,18px)}
+.framework-equation span{color:#a18bcf;padding:0 5px}
+@media(max-width:700px){.prompt-framework{padding:18px 13px;margin:22px 0 27px;border-radius:20px}.framework-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.framework-item{padding:14px 9px}.framework-item .letter{width:36px;height:36px;font-size:19px}.framework-item strong{font-size:14px}.framework-item b{font-size:13px}.framework-item small{font-size:11px}.framework-equation{line-height:1.7}}
+</style>
+<section class="prompt-framework" aria-labelledby="framework-title">
+  <div class="framework-heading">
+    <span class="mini">MASTER PROMPT FORMULA</span>
+    <h2 id="framework-title">4 องค์ประกอบหลักของ Prompt</h2>
+    <p>จำง่าย ใช้ได้กับการสั่งงาน AI หลายประเภท</p>
+  </div>
+  <div class="framework-grid">
+    <div class="framework-item"><span class="letter">R</span><strong>ROLE</strong><b>กำหนดบทบาท</b><small>ให้ AI เป็นใคร หรือเชี่ยวชาญด้านไหน?</small></div>
+    <div class="framework-item"><span class="letter">T</span><strong>TASK</strong><b>กำหนดงาน</b><small>ต้องการให้ AI ทำอะไร?</small></div>
+    <div class="framework-item"><span class="letter">C</span><strong>CONTEXT</strong><b>ให้บริบท</b><small>มีข้อมูลและรายละเอียดอะไรบ้าง?</small></div>
+    <div class="framework-item"><span class="letter">F</span><strong>FORMAT</strong><b>กำหนดรูปแบบ</b><small>ต้องการผลลัพธ์แบบไหน?</small></div>
+  </div>
+  <div class="framework-equation">ใคร <span>→</span> ทำอะไร <span>→</span> มีรายละเอียดอะไร <span>→</span> ต้องการผลลัพธ์แบบไหน</div>
+</section>
+<section aria-labelledby="workshop3">
+  <div class="section-title"><span class="workshop">▶ Workshop 3</span><h2 id="workshop3">ฝึกเขียน Prompt : ขายครีมกันแดด</h2></div>
+  <article class="prompt-card">
+    <div class="sample-image"><img src="images/workshop-3.jpg" alt="ภาพตัวอย่าง Workshop 3" onerror="this.remove();this.parentElement.querySelector('.placeholder').hidden=false"><div class="placeholder" hidden><strong>ภาพตัวอย่าง Workshop 3</strong><small>อัปโหลดที่ images/workshop-3.jpg</small></div></div>
+    <div class="prompt-content">
+      <div class="prompt-heading"><span class="icon">▤</span> Prompt แบบทั่วไป</div>
+      <div class="prompt-box" id="prompt3">ช่วยเขียนโพสต์ขายครีมกันแดด</div>
+      <button class="copy" type="button" data-copy="prompt3">▢ Copy Prompt</button>
+    </div>
+  </article>
+</section>
+
 <section aria-labelledby="workshop1">
   <div class="section-title"><span class="workshop">▶ Workshop 1</span><h2 id="workshop1">Prompt สำหรับ Workshop 1</h2></div>
   <article class="prompt-card">
