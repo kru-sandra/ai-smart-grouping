@@ -67,6 +67,10 @@ body{margin:0;font-family:"Sarabun",sans-serif;color:var(--ink);background:linea
 .gallery-card .source{display:inline-block;padding:5px 12px;border-radius:999px;background:#f0eaff;color:#6544d6;font-size:13px}
 @media(max-width:700px){.result-gallery{padding-top:16px}.gallery-grid{grid-template-columns:1fr;gap:13px}.gallery-card img{aspect-ratio:4/5;max-height:460px;object-fit:contain;background:#f7f4fc}.gallery-title{font-size:18px}}
 
+
+/* Let the Workshop 3 prompt and real result images use the full card width */
+.workshop3-card{grid-template-columns:minmax(0,1fr)}
+.workshop3-card .prompt-content{width:100%}
 </style>
 </head>
 <body>
@@ -109,8 +113,7 @@ body{margin:0;font-family:"Sarabun",sans-serif;color:var(--ink);background:linea
 </section>
 <section aria-labelledby="workshop3">
   <div class="section-title"><span class="workshop">▶ Workshop 3</span><h2 id="workshop3">ฝึกเขียน Prompt : ออกแบบร้านกาแฟ</h2></div>
-  <article class="prompt-card">
-    <div class="sample-image"><div class="placeholder"><strong>ตัวอย่างการสร้างภาพ</strong><small>ดูผลงานจาก AI ทั้ง 3 แพลตฟอร์มด้านล่าง</small></div></div>
+  <article class="prompt-card workshop3-card">
     <div class="prompt-content">
       <div class="prompt-heading"><span class="icon">▤</span> Prompt แบบทั่วไป</div>
       <div class="prompt-box annotated-prompt" id="prompt3">
