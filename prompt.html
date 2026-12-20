@@ -55,6 +55,18 @@ body{margin:0;font-family:"Sarabun",sans-serif;color:var(--ink);background:linea
 .annotated-prompt .context-part{border-left:4px solid #8a55d7}.annotated-prompt .context-part .part-label{background:#f0e9ff;color:#6940ae}
 .annotated-prompt .format-part{border-left:4px solid #d58a27}.annotated-prompt .format-part .part-label{background:#fff2dc;color:#a65d0c}
 @media(max-width:700px){.annotated-prompt{gap:11px}.annotated-prompt .prompt-part{padding:11px 12px}.annotated-prompt .part-label{font-size:11px}}
+
+/* Workshop 3 AI result gallery */
+.result-gallery{grid-column:1/-1;margin-top:2px;padding-top:20px;border-top:1px solid #eee8fb}
+.gallery-title{margin:0 0 5px;font-size:20px;color:#38276f}
+.gallery-note{margin:0 0 15px;color:#82789c;font-size:14px}
+.gallery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.gallery-card{margin:0;overflow:hidden;border:1px solid #e9e3fb;border-radius:16px;background:#fff;box-shadow:0 7px 20px #47318f0c}
+.gallery-card img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;background:#f3effb}
+.gallery-card figcaption{padding:11px 13px;text-align:center;font-weight:700;color:#4b368f}
+.gallery-card .source{display:inline-block;padding:5px 12px;border-radius:999px;background:#f0eaff;color:#6544d6;font-size:13px}
+@media(max-width:700px){.result-gallery{padding-top:16px}.gallery-grid{grid-template-columns:1fr;gap:13px}.gallery-card img{aspect-ratio:4/5;max-height:460px;object-fit:contain;background:#f7f4fc}.gallery-title{font-size:18px}}
+
 </style>
 </head>
 <body>
@@ -98,7 +110,7 @@ body{margin:0;font-family:"Sarabun",sans-serif;color:var(--ink);background:linea
 <section aria-labelledby="workshop3">
   <div class="section-title"><span class="workshop">▶ Workshop 3</span><h2 id="workshop3">ฝึกเขียน Prompt : ออกแบบร้านกาแฟ</h2></div>
   <article class="prompt-card">
-    <div class="sample-image"><img src="images/workshop-3.jpg" alt="ภาพตัวอย่าง Workshop 3" onerror="this.remove();this.parentElement.querySelector('.placeholder').hidden=false"><div class="placeholder" hidden><strong>ภาพตัวอย่าง Workshop 3</strong><small>อัปโหลดที่ images/workshop-3.jpg</small></div></div>
+    <div class="sample-image"><div class="placeholder"><strong>ตัวอย่างการสร้างภาพ</strong><small>ดูผลงานจาก AI ทั้ง 3 แพลตฟอร์มด้านล่าง</small></div></div>
     <div class="prompt-content">
       <div class="prompt-heading"><span class="icon">▤</span> Prompt แบบทั่วไป</div>
       <div class="prompt-box annotated-prompt" id="prompt3">
@@ -109,6 +121,15 @@ body{margin:0;font-family:"Sarabun",sans-serif;color:var(--ink);background:linea
 </div>
       <button class="copy" type="button" data-copy="prompt3">▢ Copy Prompt</button>
     </div>
+    <section class="result-gallery" aria-label="ตัวอย่างภาพจาก AI">
+      <h3 class="gallery-title">ตัวอย่างภาพที่สร้างจาก Prompt นี้</h3>
+      <p class="gallery-note">เปรียบเทียบผลงานจาก AI แต่ละแพลตฟอร์ม</p>
+      <div class="gallery-grid">
+        <figure class="gallery-card"><img src="images/workshop-3-chatgpt.webp" alt="ตัวอย่างภาพร้านกาแฟ สร้างด้วย ChatGPT" loading="lazy"><figcaption><span class="source">สร้างด้วย ChatGPT</span></figcaption></figure>
+        <figure class="gallery-card"><img src="images/workshop-3-gemini.webp" alt="ตัวอย่างภาพร้านกาแฟ สร้างด้วย Gemini" loading="lazy"><figcaption><span class="source">สร้างด้วย Gemini</span></figcaption></figure>
+        <figure class="gallery-card"><img src="images/workshop-3-meta-ai.webp" alt="ตัวอย่างภาพร้านกาแฟ สร้างด้วย Meta AI" loading="lazy"><figcaption><span class="source">สร้างด้วย Meta AI</span></figcaption></figure>
+      </div>
+    </section>
   </article>
 </section>
 
