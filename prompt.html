@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PROMPT สำหรับใช้งาน | ครูแซนดร้า</title>
+<meta name="description" content="คลัง Prompt สำหรับใช้งานจากครูแซนดร้า">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#201b4e;--purple:#6544d6;--violet:#8a4be8;--gold:#f5c85b;--line:#e5dcff;--soft:#f7f3ff}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Sarabun",sans-serif;color:var(--ink);background:linear-gradient(145deg,#f5f2ff,#eef2ff 55%,#fff8f0);font-size:17px;line-height:1.65}
+.page{max-width:1160px;margin:0 auto;padding:28px 22px 60px}
+.hero{position:relative;min-height:310px;overflow:hidden;border-radius:30px;padding:38px 42px;display:flex;align-items:center;justify-content:space-between;gap:24px;color:white;background:radial-gradient(circle at 78% 18%,#a99bff 0,transparent 23%),radial-gradient(circle at 12% 95%,#a55bff 0,transparent 32%),linear-gradient(120deg,#31216f,#5832b7 55%,#263a9b);box-shadow:0 20px 50px #4932a52c}
+.hero:before,.hero:after{content:"";position:absolute;border:1px solid #ffffff38;border-radius:50%;pointer-events:none}
+.hero:before{width:380px;height:380px;right:100px;top:-230px}.hero:after{width:240px;height:240px;right:10px;bottom:-170px}
+.hero-copy{position:relative;z-index:1;max-width:650px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:6px 15px;border:1px solid #ffffff65;background:#ffffff18;border-radius:999px;font-size:13px;font-weight:700;letter-spacing:.1em}
+.hero h1{font-size:clamp(38px,6vw,66px);line-height:1.12;margin:18px 0 10px;font-weight:800;letter-spacing:-1px}
+.hero h1 span{display:block;color:#ffe08a;text-shadow:0 3px 18px #ffdf8b40}
+.hero p{margin:0;color:#eee9ff;font-size:18px}
+.teacher{position:relative;z-index:1;flex:0 0 245px;width:245px;height:245px;border-radius:26px 26px 70px 26px;border:4px solid #ffffffa8;background:linear-gradient(145deg,#e5d9ff,#fff0d2);box-shadow:0 15px 36px #160d4b55;overflow:hidden;display:grid;place-items:center}
+.teacher img{width:100%;height:100%;object-fit:cover;display:block}
+.teacher .placeholder{padding:18px;text-align:center;color:#51408e;font-weight:700}
+.teacher .placeholder small{display:block;font-weight:400;font-size:13px;margin-top:5px}
+.spark{position:absolute;color:#ffdf83;font-size:28px;z-index:1}.s1{right:35%;top:28px}.s2{right:29%;bottom:35px;font-size:19px}
+.section-title{display:flex;align-items:center;gap:13px;margin:34px 4px 17px}
+.section-title .workshop{background:linear-gradient(135deg,#8157e9,#4d2cb0);color:#fff;border-radius:999px;padding:9px 20px;font-size:18px;font-weight:700;box-shadow:0 7px 17px #6544d633;white-space:nowrap}
+.section-title h2{font-size:clamp(20px,3vw,27px);margin:0;font-weight:700}
+.prompt-card{background:#fff;border:1px solid #e9e3fb;border-radius:25px;padding:24px;display:grid;grid-template-columns:minmax(190px, .85fr) minmax(0,1.4fr);gap:24px;align-items:stretch;box-shadow:0 12px 34px #47318f12;margin-bottom:27px}
+.sample-image{min-height:230px;border-radius:19px;overflow:hidden;background:linear-gradient(145deg,#e6ddff,#fff0dc);display:grid;place-items:center;color:#7967ad;text-align:center}
+.sample-image img{width:100%;height:100%;min-height:230px;object-fit:cover;display:block}
+.sample-image .placeholder{padding:20px}.sample-image .placeholder strong{display:block;font-size:18px}.sample-image .placeholder small{display:block;margin-top:5px}
+.prompt-content{min-width:0;display:flex;flex-direction:column;gap:12px}
+.prompt-heading{display:flex;align-items:center;gap:10px;font-size:23px;font-weight:700}
+.prompt-heading .icon{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:#f0eaff;color:#6544d6;font-size:23px}
+.prompt-box{background:linear-gradient(145deg,#fbfaff,#f4f0ff);border:1px solid #dcd0ff;border-radius:17px;padding:17px 19px;min-height:130px;white-space:pre-wrap;overflow-wrap:anywhere;color:#342b62}
+.prompt-box .empty{color:#948bad}
+.copy{align-self:flex-end;min-width:220px;border:0;border-radius:999px;padding:13px 24px;background:linear-gradient(110deg,#8b55eb,#5926b8);color:#fff;font:700 18px "Sarabun",sans-serif;box-shadow:0 8px 18px #7544d64a;cursor:pointer;transition:transform .15s,filter .15s}
+.copy:hover{filter:brightness(1.08);transform:translateY(-1px)}.copy:active{transform:translateY(1px)}
+.footer{text-align:center;color:#817a9c;font-size:14px;padding:14px 0 0}
+@media(max-width:700px){.page{padding:14px 12px 38px}.hero{padding:26px 22px;min-height:0;flex-direction:column-reverse;align-items:flex-start;border-radius:23px}.teacher{width:150px;height:150px;flex-basis:150px;border-radius:20px 20px 42px 20px}.hero h1{font-size:42px}.hero p{font-size:15px}.spark{display:none}.section-title{align-items:flex-start;flex-direction:column;gap:8px;margin:27px 3px 13px}.section-title .workshop{font-size:15px;padding:7px 16px}.prompt-card{grid-template-columns:1fr;padding:15px;gap:15px;border-radius:20px}.sample-image,.sample-image img{min-height:180px;max-height:230px}.prompt-heading{font-size:20px}.prompt-box{min-height:110px;padding:14px}.copy{width:100%;min-width:0}}
+</style>
+</head>
+<body>
+<main class="page">
+<header class="hero">
+  <span class="spark s1">✦</span><span class="spark s2">✧</span>
+  <div class="hero-copy">
+    <div class="eyebrow">✦ KRU SANDRA · AI CREATIVE ✦</div>
+    <h1>PROMPT <span>สำหรับใช้งาน</span></h1>
+    <p>รวม Prompt พร้อมใช้งาน คัดลอกแล้วนำไปใช้กับ AI ได้ทันที</p>
+  </div>
+  <div class="teacher">
+    <img src="images/kru-sandra.png" alt="ครูแซนดร้า" onerror="this.remove();this.parentElement.querySelector('.placeholder').hidden=false">
+    <div class="placeholder" hidden>รูปครูแซนดร้า<small>อัปโหลดรูปที่ images/kru-sandra.png</small></div>
+  </div>
+</header>
+
+<section aria-labelledby="workshop1">
+  <div class="section-title"><span class="workshop">▶ Workshop 1</span><h2 id="workshop1">Prompt สำหรับ Workshop 1</h2></div>
+  <article class="prompt-card">
+    <div class="sample-image"><img src="images/workshop-1.jpg" alt="ภาพตัวอย่าง Workshop 1" onerror="this.remove();this.parentElement.querySelector('.placeholder').hidden=false"><div class="placeholder" hidden><strong>ภาพตัวอย่าง Workshop 1</strong><small>อัปโหลดที่ images/workshop-1.jpg</small></div></div>
+    <div class="prompt-content">
+      <div class="prompt-heading"><span class="icon">▤</span> Prompt</div>
+      <div class="prompt-box" id="prompt1"><span class="empty">รอเพิ่มเนื้อหา Prompt ของ Workshop 1</span></div>
+      <button class="copy" type="button" data-copy="prompt1">▢ Copy Prompt</button>
+    </div>
+  </article>
+</section>
+
+<section aria-labelledby="workshop2">
+  <div class="section-title"><span class="workshop">▶ Workshop 2</span><h2 id="workshop2">Prompt สำหรับ Workshop 2</h2></div>
+  <article class="prompt-card">
+    <div class="sample-image"><img src="images/workshop-2.jpg" alt="ภาพตัวอย่าง Workshop 2" onerror="this.remove();this.parentElement.querySelector('.placeholder').hidden=false"><div class="placeholder" hidden><strong>ภาพตัวอย่าง Workshop 2</strong><small>อัปโหลดที่ images/workshop-2.jpg</small></div></div>
+    <div class="prompt-content">
+      <div class="prompt-heading"><span class="icon">▤</span> Prompt</div>
+      <div class="prompt-box" id="prompt2"><span class="empty">รอเพิ่มเนื้อหา Prompt ของ Workshop 2</span></div>
+      <button class="copy" type="button" data-copy="prompt2">▢ Copy Prompt</button>
+    </div>
+  </article>
+</section>
+
+<footer class="footer">KRU SANDRA · PROMPT LIBRARY</footer>
+</main>
+<script>
+document.querySelectorAll("[data-copy]").forEach(button=>{
+  button.addEventListener("click",async()=>{
+    const box=document.getElementById(button.dataset.copy);
+    const text=box.innerText.trim();
+    if(!text || text.startsWith("รอเพิ่มเนื้อหา")){
+      alert("ยังไม่มีเนื้อหา Prompt ในช่องนี้ค่ะ");
+      return;
+    }
+    try{
+      await navigator.clipboard.writeText(text);
+      const old=button.textContent;
+      button.textContent="✓ คัดลอกแล้ว";
+      setTimeout(()=>button.textContent=old,1600);
+    }catch(e){
+      alert("คัดลอกไม่สำเร็จ กรุณาเลือกข้อความแล้วคัดลอกด้วยตนเอง");
+    }
+  });
+});
+</script>
+</body>
+</html>
