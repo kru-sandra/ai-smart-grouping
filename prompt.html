@@ -43,6 +43,19 @@ body{margin:0;font-family:"Sarabun",sans-serif;color:var(--ink);background:linea
 .footer{text-align:center;color:#817a9c;font-size:14px;padding:14px 0 0}
 @media(max-width:700px){.page{padding:14px 12px 38px}.hero{padding:26px 22px;min-height:0;flex-direction:column-reverse;align-items:flex-start;border-radius:23px}.teacher{width:150px;height:150px;flex-basis:150px;border-radius:20px 20px 42px 20px}.hero h1{font-size:42px}.hero p{font-size:15px}.spark{display:none}.section-title{align-items:flex-start;flex-direction:column;gap:8px;margin:27px 3px 13px}.section-title .workshop{font-size:15px;padding:7px 16px}.prompt-card{grid-template-columns:1fr;padding:15px;gap:15px;border-radius:20px}.sample-image,.sample-image img{min-height:180px;max-height:230px}.prompt-heading{font-size:20px}.prompt-box{min-height:110px;padding:14px}.copy{width:100%;min-width:0}}
 </style>
+<style>
+/* Labels above each prompt structure, with distinct colors */
+.annotated-prompt{display:flex;flex-direction:column;gap:15px;max-height:none!important}
+.annotated-prompt .prompt-part{padding:13px 15px;border-radius:13px;background:#fff;border:1px solid #e9e3fb}
+.annotated-prompt .part-label{display:inline-block;margin:0 0 7px;padding:4px 11px;border-radius:999px;font-size:12px;font-weight:800;line-height:1.6}
+.annotated-prompt .prompt-part p{margin:0 0 8px;white-space:pre-wrap}
+.annotated-prompt .prompt-part p:last-child{margin-bottom:0}
+.annotated-prompt .role-part{border-left:4px solid #3985d8}.annotated-prompt .role-part .part-label{background:#e8f2ff;color:#2165ad}
+.annotated-prompt .task-part{border-left:4px solid #279b69}.annotated-prompt .task-part .part-label{background:#e7f7ef;color:#18784d}
+.annotated-prompt .context-part{border-left:4px solid #8a55d7}.annotated-prompt .context-part .part-label{background:#f0e9ff;color:#6940ae}
+.annotated-prompt .format-part{border-left:4px solid #d58a27}.annotated-prompt .format-part .part-label{background:#fff2dc;color:#a65d0c}
+@media(max-width:700px){.annotated-prompt{gap:11px}.annotated-prompt .prompt-part{padding:11px 12px}.annotated-prompt .part-label{font-size:11px}}
+</style>
 </head>
 <body>
 <main class="page">
@@ -88,21 +101,12 @@ body{margin:0;font-family:"Sarabun",sans-serif;color:var(--ink);background:linea
     <div class="sample-image"><img src="images/workshop-3.jpg" alt="ภาพตัวอย่าง Workshop 3" onerror="this.remove();this.parentElement.querySelector('.placeholder').hidden=false"><div class="placeholder" hidden><strong>ภาพตัวอย่าง Workshop 3</strong><small>อัปโหลดที่ images/workshop-3.jpg</small></div></div>
     <div class="prompt-content">
       <div class="prompt-heading"><span class="icon">▤</span> Prompt แบบทั่วไป</div>
-      <div class="prompt-box" id="prompt3">คุณคือสถาปนิกออกแบบมืออาชีพ มีความเชี่ยวชาญด้านการออกแบบร้านกาแฟและการจัดพื้นที่ให้สวยงาม (ROLE – กำหนดบทบาท)
-
-สร้างภาพร้านกาแฟสไตล์มินิมอลน่ารักๆ ชื่อร้าน "ครูแซนดร้า" (TASK – กำหนดงาน)
-
-ร้านกาแฟตกแต่งสไตล์มินิมอล น่ารัก อบอุ่น มีมุมถ่ายรูปสวยๆ หลายมุม (CONTEXT – สไตล์และบรรยากาศ)
-
-มีป้ายชื่อร้าน "ครูแซนดร้า" อยู่ด้านหน้าร้าน และมีป้ายกระดานเขียนด้วยชอล์กแสดงรายการเมนูแนะนำ ได้แก่ มัทฉะลาเต้ คาราเมลมัคคิอาโต ครัวซองต์ เค้กส้ม มาการอง บราวนี่ และซอฟต์คุกกี้ (CONTEXT – องค์ประกอบของร้าน)
-
-มีโต๊ะและเก้าอี้สำหรับนั่งดื่มกาแฟบริเวณหน้าร้าน บนโต๊ะมีแจกันดอกไม้ตกแต่ง (CONTEXT – เฟอร์นิเจอร์และของตกแต่ง)
-
-มีลูกค้ากำลังถ่ายรูปอยู่บริเวณมุมถ่ายรูปของร้าน และมีลูกค้าผู้หญิงแต่งตัวน่ารัก 1 คน กำลังนั่งดื่มกาแฟอยู่ที่โต๊ะ โดยมี iPad วางอยู่บนโต๊ะ (CONTEXT – บุคคลและกิจกรรม)
-
-มีลายน้ำเป็นลายมือเขียนคำว่า "ครูแซนดร้า" บริเวณมุมภาพ (CONTEXT – ลายน้ำ)
-
-สร้างภาพความละเอียดสูง องค์ประกอบภาพสวยงามสมจริง อัตราส่วน 4:5 แนวตั้ง เหมาะสำหรับโพสต์บน Facebook (FORMAT – กำหนดรูปแบบผลลัพธ์)</div>
+      <div class="prompt-box annotated-prompt" id="prompt3">
+  <div class="prompt-part role-part"><span class="part-label">ROLE – กำหนดบทบาท</span><p>คุณคือสถาปนิกออกแบบมืออาชีพ มีความเชี่ยวชาญด้านการออกแบบร้านกาแฟและการจัดพื้นที่ให้สวยงาม</p></div>
+  <div class="prompt-part task-part"><span class="part-label">TASK – กำหนดงาน</span><p>สร้างภาพร้านกาแฟสไตล์มินิมอลน่ารักๆ ชื่อร้าน "ครูแซนดร้า"</p></div>
+  <div class="prompt-part context-part"><span class="part-label">CONTEXT – กำหนดบริบทและรายละเอียด</span><p>ร้านกาแฟตกแต่งสไตล์มินิมอล น่ารัก อบอุ่น มีมุมถ่ายรูปสวยๆ หลายมุม</p><p>มีป้ายชื่อร้าน "ครูแซนดร้า" อยู่ด้านหน้าร้าน และมีป้ายกระดานเขียนด้วยชอล์กแสดงรายการเมนูแนะนำ ได้แก่ มัทฉะลาเต้ คาราเมลมัคคิอาโต ครัวซองต์ เค้กส้ม มาการอง บราวนี่ และซอฟต์คุกกี้</p><p>มีโต๊ะและเก้าอี้สำหรับนั่งดื่มกาแฟบริเวณหน้าร้าน บนโต๊ะมีแจกันดอกไม้ตกแต่ง</p><p>มีลูกค้ากำลังถ่ายรูปอยู่บริเวณมุมถ่ายรูปของร้าน และมีลูกค้าผู้หญิงแต่งตัวน่ารัก 1 คน กำลังนั่งดื่มกาแฟอยู่ที่โต๊ะ โดยมี iPad วางอยู่บนโต๊ะ</p><p>มีลายน้ำเป็นลายมือเขียนคำว่า "ครูแซนดร้า" บริเวณมุมภาพ</p></div>
+  <div class="prompt-part format-part"><span class="part-label">FORMAT – กำหนดรูปแบบผลลัพธ์</span><p>สร้างภาพความละเอียดสูง องค์ประกอบภาพสวยงามสมจริง อัตราส่วน 4:5 แนวตั้ง เหมาะสำหรับโพสต์บน Facebook</p></div>
+</div>
       <button class="copy" type="button" data-copy="prompt3">▢ Copy Prompt</button>
     </div>
   </article>
